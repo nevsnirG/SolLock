@@ -119,7 +119,7 @@ const FAQ: readonly FaqItem[] = [
     {
       FAQ.map((item, index) => (
         <details open={index === 0}>
-          <summary>{item.question}</summary>
+          <summary><h2>{item.question}</h2></summary>
           <div class="a">
             {item.answer.map((paragraph) => (
               <p set:html={paragraph} />

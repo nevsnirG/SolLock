@@ -23,7 +23,7 @@ import { organization, webSite } from '../lib/structured.ts';
 import { YEAR_PRESETS } from '../lib/unlockDate.ts';
 
 const EXAMPLE_SPEND = 1000;
-/** What the heading says until today's price arrives, and for anyone who reads the page without JavaScript. */
+/** What the example says until today's price arrives, and for anyone who reads the page without JavaScript. */
 const solBought = Math.floor(EXAMPLE_SPEND / SALE_PRICE_2020_USD);
 const guides = (await getCollection('learn')).sort((a, b) => a.data.order - b.data.order);
 const usd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
@@ -50,19 +50,21 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
     </div>
     <div class="wrap hero-in">
       <div class="hero-copy">
+        <h1 class="hero-kicker" id="heroTitle">Lock your Solana until a date you choose</h1>
         <p class="then-now" data-sale={SALE_PRICE_2020_USD}>
           <span>March 2020 <b>${SALE_PRICE_2020_USD.toFixed(2)}</b></span>
           <span class="arrow" id="arrow" aria-hidden="true" hidden>→</span>
           <span id="today" hidden>Today <b id="todayPrice"></b></span>
           <span class="multiple" id="multiple" hidden></span>
         </p>
-        <h1 id="heroTitle" data-spend={EXAMPLE_SPEND}>
+        <!-- The example is the largest text in the hero, but the heading above says what the site does. -->
+        <p class="hero-stat" id="heroStat" data-spend={EXAMPLE_SPEND}>
           <span>{usd(EXAMPLE_SPEND)} in Solana in 2020</span>{' '}
           <span id="heroTail">bought {solBought.toLocaleString('en-US')} SOL.</span>
-        </h1>
+        </p>
         <p class="hero-sub">
           <b id="multipleLine" class="pending"></b>{' '}
-          Holding is the hard part. Lock your Solana until a date you choose, and nobody can move it before then, not even you.
+          Holding is the hard part. Set a date, and nobody can move your Solana before then, not even you.
         </p>
         <div class="hero-cta">
           <a class="btn big cta" href="/lock">
@@ -349,13 +351,13 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
       </div>
       <div class="faq">
         <details>
-          <summary>Can I unlock early?</summary>
+          <summary><h3>Can I unlock early?</h3></summary>
           <div class="a">
             <p>No. The Solana network checks the date on every withdrawal, and the date is fixed once the lock exists.</p>
           </div>
         </details>
         <details>
-          <summary>What if this website goes away?</summary>
+          <summary><h3>What if this website goes away?</h3></summary>
           <div class="a">
             <p>
               Your lock carries on: it lives on the Solana blockchain. After the date, other Solana tools can withdraw it with your wallet's
@@ -364,7 +366,7 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
           </div>
         </details>
         <details>
-          <summary>What if I lose my keys?</summary>
+          <summary><h3>What if I lose my keys?</h3></summary>
           <div class="a">
             <p>
               Then your Solana is gone, for good. A lock only opens for the wallet that owns it, so back up your wallet's recovery phrase before
@@ -373,7 +375,7 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
           </div>
         </details>
         <details>
-          <summary>What does it cost?</summary>
+          <summary><h3>What does it cost?</h3></summary>
           <div class="a">
             <p>
               0.25% of the amount, at least 0.01 SOL, VAT included, paid in the same transaction. Test locks are free.
@@ -445,10 +447,10 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EASE = [0.22, 1, 0.36, 1] as const;
 
-  /* The example in the heading: what the 2020 purchase is worth at today's price. */
+  /* The example in the hero: what the 2020 purchase is worth at today's price. */
 
   const sale = Number(document.querySelector<HTMLElement>('.then-now')?.dataset.sale);
-  const spend = Number(element('heroTitle')?.dataset.spend);
+  const spend = Number(element('heroStat')?.dataset.spend);
   const usd = (amount: number, digits: number) =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
 
@@ -458,7 +460,7 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
     return typeof perSol === 'number' && perSol > 0 && typeof asOf === 'number';
   };
 
-  // Without a price the heading keeps the number of SOL it was built with.
+  // Without a price the example keeps the number of SOL it was built with.
   function showWorthToday({ perSol, asOf }: Quote) {
     const times = Math.round(perSol / sale).toLocaleString('en-US');
     const worthToday = (spend / sale) * perSol;

@@ -83,6 +83,24 @@ test.describe('every page', () => {
     }
   });
 
+  test('have one h1 each, and headings that skip no level', async ({ page }) => {
+    for (const path of PAGES) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const levels = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll((headings) => headings.map((h) => Number(h.tagName[1])));
+      expect(levels.filter((level) => level === 1), path).toHaveLength(1);
+      levels.forEach((level, index) => expect(level - (levels[index - 1] ?? 0), `${path}, heading ${index + 1}`).toBeLessThanOrEqual(1));
+    }
+  });
+
+  test('ask each question in a heading, inside the part that opens its answer', async ({ page }) => {
+    await page.goto('/');
+    const questions = page.getByRole('region', { name: 'Questions' }).locator('summary > h3');
+    await expect(questions.first()).toHaveText('Can I unlock early?');
+    await page.goto('/faq');
+    await expect(page.locator('.faq summary > h2')).toHaveCount(await page.locator('.faq details').count());
+  });
+
   test('a missing page answers 404 with a helpful page', async ({ page }) => {
     const response = await page.goto('/no-such-page');
     expect(response?.status()).toBe(404);
@@ -240,10 +258,16 @@ test.describe('buying Solana first', () => {
 });
 
 test.describe('the home page example', () => {
+  test('sits under a heading that says what the site does', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lock your Solana until a date you choose');
+    await expect(page.getByRole('region', { name: 'Lock your Solana until a date you choose' }).locator('.hero-stat')).toBeVisible();
+  });
+
   test("shows what $1,000 of SOL from 2020 is worth at today's price, with its source and a caution", async ({ page }) => {
     await page.goto('/');
     const worth = Math.round((1_000 / 0.22) * SOL_PRICE_USD).toLocaleString('en-US');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`$1,000 in Solana in 2020 is $${worth} today.`);
+    await expect(page.locator('.hero-stat')).toHaveText(`$1,000 in Solana in 2020 is $${worth} today.`);
     await expect(page.getByText("That's 682× your money, for anyone who held on.")).toBeVisible();
     await expect(page.getByText('Holding is the hard part.', { exact: false })).toContainText('held on. Holding is the hard part.');
     await expect(page.getByText(/today's price is from CoinGecko at \d\d:\d\d\. Past results are no guarantee of future results: crypto prices move both ways\./)).toBeVisible();
@@ -263,7 +287,7 @@ test.describe('the home page example', () => {
   test('falls back to the number of SOL when there is no price', async ({ page }) => {
     await page.route((url) => url.pathname === '/api/price', (route) => route.fulfill({ status: 503, json: { error: 'No price available right now.' } }));
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('$1,000 in Solana in 2020 bought 4,545 SOL.');
+    await expect(page.locator('.hero-stat')).toHaveText('$1,000 in Solana in 2020 bought 4,545 SOL.');
   });
 });
 

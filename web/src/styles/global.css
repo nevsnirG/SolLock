@@ -859,6 +859,14 @@ details.buy-card[open] > summary::after {
     block-size: auto;
   }
 }
+/* Each question is a heading for the outline, set like the rest of the summary. */
+.faq summary > :is(h2, h3) {
+  display: inline;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
 .faq summary::-webkit-details-marker {
   display: none;
 }
