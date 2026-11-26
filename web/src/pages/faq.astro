@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { breadcrumbs, type FaqItem, faqPage } from '../lib/structured.ts';
 
-/** Each answer is a list of paragraphs in HTML. The same text goes into the FAQPage structured data. */
+/** Each answer is a list of paragraphs in HTML. The same text, without its markup, goes into the FAQPage structured data. */
 const FAQ: readonly FaqItem[] = [
   {
     question: 'What if I lose my keys?',
@@ -112,7 +112,7 @@ const FAQ: readonly FaqItem[] = [
 <Base
   title="Solana time lock FAQ: early unlocks, lost keys, cost"
   description="Answers about locking Solana with SolLock: lost keys, early unlocks, cost, taxes, gifts, test locks, what can go wrong, and what happens if this site goes away."
-  structured={[faqPage(FAQ), breadcrumbs([{ name: 'FAQ' }])]}
+  structured={[faqPage('/faq', FAQ), breadcrumbs('/faq', [{ name: 'FAQ' }])]}
 >
   <h1 class="section-title">Questions about locking Solana</h1>
   <div class="faq">

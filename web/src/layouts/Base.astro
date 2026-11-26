@@ -6,7 +6,7 @@ import Header from '../components/Header.astro';
 import { CLUSTER, SITE_DESCRIPTION, SITE_TITLE } from '../config.ts';
 import { jsonLd } from '../lib/jsonLd.ts';
 import { pageTitle } from '../lib/pageTitle.ts';
-import { breadcrumbs } from '../lib/structured.ts';
+import { breadcrumbs, graph, type Node } from '../lib/structured.ts';
 
 interface Props {
   title?: string;
@@ -17,8 +17,11 @@ interface Props {
   type?: 'website' | 'article';
   published?: Date;
   modified?: Date;
-  /** schema.org blocks for the page. Left out, every page but the home page gets a breadcrumb trail. */
-  structured?: readonly unknown[];
+  /**
+   * The page's own schema.org nodes, added to the organisation and the website that every page carries.
+   * Left out, a page gets a breadcrumb trail; the home page and a page kept out of search get nothing more.
+   */
+  structured?: readonly Node[];
   /** The page lays out its own full-width sections, so <main> adds no column or padding around them. */
   bleed?: boolean;
   /** Keeps the page out of search results. */
@@ -40,7 +43,7 @@ const fullTitle = pageTitle(title ?? SITE_TITLE);
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
 const canonical = new URL(path, Astro.site);
 const modifiedAt = modified ?? published;
-const blocks = structured ?? (path === '/' ? [] : [breadcrumbs([{ name: title ?? 'SolLock' }])]);
+const nodes = structured ?? (path === '/' || noindex ? [] : [breadcrumbs(path, [{ name: title ?? 'SolLock' }])]);
 ---
 
 <!doctype html>
@@ -73,7 +76,7 @@ const blocks = structured ?? (path === '/' ? [] : [breadcrumbs([{ name: title ??
     {modifiedAt && <meta property="article:modified_time" content={modifiedAt.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     {(noindex || CLUSTER === 'devnet') && <meta name="robots" content="noindex" />}
-    {blocks.length > 0 && <script type="application/ld+json" set:html={jsonLd(blocks)} />}
+    <script type="application/ld+json" set:html={jsonLd(graph(nodes))} />
     <slot name="head" />
   </head>
   <body>

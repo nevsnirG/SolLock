@@ -17,9 +17,9 @@ import Wallet from '@lucide/astro/icons/wallet';
 import Waypoints from '@lucide/astro/icons/waypoints';
 import { CUSTODIAN_ADDRESS, feeRule, formatSol, LAMPORTS_PER_SOL, lockFee } from '@sollock/core';
 import { getCollection } from 'astro:content';
-import { REPOSITORY_URL, SALE_PRICE_2020_USD } from '../config.ts';
+import { REPOSITORY_URL, SALE_PRICE_2020_USD, SITE_DESCRIPTION } from '../config.ts';
 import Base from '../layouts/Base.astro';
-import { organization, webSite } from '../lib/structured.ts';
+import { webApplication } from '../lib/structured.ts';
 import { YEAR_PRESETS } from '../lib/unlockDate.ts';
 
 const EXAMPLE_SPEND = 1000;
@@ -37,7 +37,7 @@ const custodian = `${CUSTODIAN_ADDRESS.slice(0, 6)}…${CUSTODIAN_ADDRESS.slice(
 const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
 ---
 
-<Base structured={[webSite(), organization()]} bleed>
+<Base structured={[webApplication(SITE_DESCRIPTION)]} bleed>
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero-art" aria-hidden="true">
       <svg viewBox="0 0 1000 1000" fill="none">

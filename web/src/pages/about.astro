@@ -1,20 +1,20 @@
 ---
 import { BUSINESS, REPOSITORY_URL } from '../config.ts';
 import Base from '../layouts/Base.astro';
-import { absolute, breadcrumbs, ORGANIZATION, organization } from '../lib/structured.ts';
+import { absolute, breadcrumbs, type Node, ORGANIZATION, WEBSITE } from '../lib/structured.ts';
 
 const mail = `mailto:${BUSINESS.email}`;
-const structured = [
+const structured: Node[] = [
   {
-    '@context': 'https://schema.org',
     '@type': 'AboutPage',
+    '@id': `${absolute('/about')}#page`,
     name: 'About SolLock',
     url: absolute('/about'),
     inLanguage: 'en',
     mainEntity: { '@id': ORGANIZATION['@id'] },
+    isPartOf: { '@id': WEBSITE['@id'] },
   },
-  organization(),
-  breadcrumbs([{ name: 'About' }]),
+  breadcrumbs('/about', [{ name: 'About' }]),
 ];
 ---
 

@@ -93,6 +93,18 @@ test.describe('every page', () => {
     }
   });
 
+  test('carry one block of structured data that names the organisation and the website, with every value filled in', async ({ request }) => {
+    for (const path of PAGES) {
+      const html = await (await request.get(path)).text();
+      const blocks = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => m[1]!);
+      expect(blocks, path).toHaveLength(1);
+      expect(blocks[0], path).not.toContain('{{');
+      const types = (JSON.parse(blocks[0]!) as { '@graph': { '@type': string }[] })['@graph'].map((node) => node['@type']);
+      expect(types.slice(0, 2), path).toEqual(['Organization', 'WebSite']);
+      if (path === '/') expect(types, path).toContain('WebApplication');
+    }
+  });
+
   test('ask each question in a heading, inside the part that opens its answer', async ({ page }) => {
     await page.goto('/');
     const questions = page.getByRole('region', { name: 'Questions' }).locator('summary > h3');
@@ -163,10 +175,10 @@ test.describe('the words on the site', () => {
     return texts.join('\n');
   }
 
-  /** Headings may say SOL, and so may a link that quotes a guide's heading, so the running text is read without them. */
+  /** Headings may say SOL, and so may a link or a breadcrumb that quotes a guide's heading, so the running text is read without them. */
   const withoutHeadings = (page: Page) =>
     page.evaluate(() => {
-      for (const element of document.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6, a[href^="/learn/"]:not(:has(p))')) {
+      for (const element of document.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6, a[href^="/learn/"]:not(:has(p)), .crumbs [aria-current]')) {
         element.style.visibility = 'hidden';
       }
     });
@@ -384,8 +396,17 @@ test.describe('the guides', () => {
       await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
       await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute('content', /^2026-/);
 
-      const structured = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '[]') as { '@type': string }[];
-      expect(structured.map((item) => item['@type'])).toEqual(['Article', 'BreadcrumbList']);
+      const structured = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}') as { '@graph': Record<string, unknown>[] };
+      expect(structured['@graph'].map((item) => item['@type'])).toEqual(['Organization', 'WebSite', 'Article', 'BreadcrumbList']);
+      const [, , article, trail] = structured['@graph'] as [unknown, unknown, Record<string, unknown>, { itemListElement: { name: string }[] }];
+      const title = await page.getByRole('heading', { level: 1 }).textContent();
+      expect(article.headline).toBe(title);
+      expect(article.description).toBe(await page.locator('meta[name="description"]').getAttribute('content'));
+      expect(article.image).toEqual([image.href]);
+      // The trail in the structured data is the one shown above the heading.
+      const shown = await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('listitem').allTextContents();
+      expect(shown).toEqual(['Home', 'Learn', title]);
+      expect(trail.itemListElement.map((crumb) => crumb.name)).toEqual(shown);
 
       const links = await page.locator('article a[href]').evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href') ?? ''));
       expect(links).toContain('/lock');

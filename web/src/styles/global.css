@@ -1987,6 +1987,31 @@ details.more[open] > summary {
   font-size: 14px;
   font-weight: 600;
 }
+.crumbs ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crumbs li {
+  flex: none;
+  white-space: nowrap;
+}
+.crumbs li + li::before {
+  content: '/';
+  margin: 0 8px;
+  color: var(--muted);
+  font-weight: 400;
+}
+/* The page itself: its full title is the heading just below, so here one line is enough. */
+.crumbs li[aria-current] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-weight: 500;
+}
 .crumbs a {
   color: var(--ink-2);
   text-decoration: none;
@@ -1994,9 +2019,6 @@ details.more[open] > summary {
 .crumbs a:hover {
   color: var(--ink);
   text-decoration: underline;
-}
-.crumbs a::before {
-  content: '\2190\00a0';
 }
 .guide .section-title {
   max-width: 24ch;

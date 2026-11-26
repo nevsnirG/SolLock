@@ -57,9 +57,14 @@ export function explorerTxUrl(signature: string, cluster: Cluster = CLUSTER): st
   return `${EXPLORER_URL}/tx/${signature}${query}`;
 }
 
-export const BUSINESS: { tradeName: string; place: string; kvk: string | null; vat: string | null; email: string } = {
+const LOCALITY = 'Rotterdam';
+
+/** `place` is how the pages name it; `locality` and `countryCode` are the same place for structured data. */
+export const BUSINESS: { tradeName: string; place: string; locality: string; countryCode: string; kvk: string | null; vat: string | null; email: string } = {
   tradeName: 'SolLock',
-  place: 'Rotterdam, the Netherlands',
+  place: `${LOCALITY}, the Netherlands`,
+  locality: LOCALITY,
+  countryCode: 'NL',
   kvk: null,
   vat: null,
   email: 'hello@sollock.io',
@@ -67,7 +72,7 @@ export const BUSINESS: { tradeName: string; place: string; kvk: string | null; v
 
 export const SITE_URL = import.meta.env.PUBLIC_SITE || 'https://sollock.io';
 
-/** The home page's <title> (before the site name) and its description, also used by the WebSite structured data. */
+/** The home page's <title> (before the site name) and its description, also used by the WebApplication structured data. */
 export const SITE_TITLE = 'Lock your own Solana (SOL) until a date you choose';
 export const SITE_DESCRIPTION = 'Hold on to your Solana with a time lock the network enforces: pick a date, sign once in your own wallet, and nobody can move it before then, not even you.';
 

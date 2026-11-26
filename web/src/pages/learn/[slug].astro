@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { absolute, breadcrumbs, ORGANIZATION } from '../../lib/structured.ts';
+import { article, breadcrumbs } from '../../lib/structured.ts';
 
 export async function getStaticPaths() {
   const guides = await getCollection('learn');
@@ -22,27 +22,21 @@ const longDate = (date: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeri
 
 /** Each guide has its own card, made by scripts/og.mjs from its heading. */
 const image = `/og/learn/${guide.id}.png`;
-const structured = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: title,
-    description,
-    inLanguage: 'en',
-    datePublished: published.toISOString(),
-    dateModified: (updated ?? published).toISOString(),
-    mainEntityOfPage: absolute(`/learn/${guide.id}`),
-    image: absolute(image),
-    author: ORGANIZATION,
-    publisher: ORGANIZATION,
-  },
-  breadcrumbs([{ name: 'Learn', path: '/learn' }, { name: title }]),
-];
+const path = `/learn/${guide.id}`;
+/** The trail is shown above the heading as well, so the structured data describes what the page shows. */
+const crumbs = [{ name: 'Learn', path: '/learn' }, { name: title }];
+const structured = [article({ path, headline: title, description, image, published, modified: updated }), breadcrumbs(path, crumbs)];
 ---
 
 <Base title={searchTitle} description={description} image={image} imageAlt={`${title}. A SolLock guide.`} type="article" published={published} modified={updated} structured={structured}>
   <article class="guide">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/learn">Learn</a></nav>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/learn">Learn</a></li>
+        <li aria-current="page">{title}</li>
+      </ol>
+    </nav>
     <h1 class="section-title">{title}</h1>
     <p class="guide-meta">{updated ? `Updated ${longDate(updated)}` : `Published ${longDate(published)}`} · By <a href="/about">SolLock</a></p>
     <div class="prose"><Content /></div>
