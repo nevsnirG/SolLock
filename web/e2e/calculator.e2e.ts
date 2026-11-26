@@ -5,22 +5,24 @@ const PATH = '/solana-calculator';
 const prices = JSON.parse(readFileSync(new URL('../src/data/sol-usd-daily.json', import.meta.url), 'utf8')) as { start: string; end: string; closes: number[] };
 const closeOn = (date: string) => prices.closes[(Date.parse(date) - Date.parse(prices.start)) / 86_400_000]!;
 const dollars = (amount: number) => `$${Math.round(amount).toLocaleString('en-US')}`;
-const FIRST_DAY_SOL = 1000 / closeOn('2020-04-10');
+/** The page's example: $1,000 at the public sale price, as on the home page. */
+const SALE_SOL = 1000 / 0.22;
 
 test.describe('the Solana calculator', () => {
   test('is built with an example in the page itself, valued at the last daily close', async ({ request }) => {
     const html = await (await request.get(PATH)).text();
     expect(html).toContain('<h1 class="section-title calc-title">Solana calculator: what if you had bought and held?</h1>');
-    expect(html).toContain('$1,000 of Solana bought on 10 April 2020 is worth');
-    expect(html).toContain(dollars(FIRST_DAY_SOL * prices.closes.at(-1)!));
+    expect(html).toContain('$1,000 of Solana bought at the public sale on 24 March 2020 is worth');
+    expect(html).toContain(dollars(SALE_SOL * prices.closes.at(-1)!));
     expect(html).toContain('at the last daily close,');
-    expect(html).toContain('1,057.53 SOL');
+    expect(html).toContain('4,545.45 SOL');
+    expect(html).toContain('at $0.22 each, the public sale price');
     expect(html).toContain('Past results are no guarantee of future results: crypto prices move both ways.');
   });
 
   test("values the example at today's price once it arrives, and names the price's source next to it", async ({ page }) => {
     await page.goto(PATH);
-    await expect(page.locator('#calcWorth')).toHaveText(dollars(FIRST_DAY_SOL * SOL_PRICE_USD));
+    await expect(page.locator('#calcWorth')).toHaveText(dollars(SALE_SOL * SOL_PRICE_USD));
     await expect(page.locator('#calcWhen')).toHaveText(/^at today's price, \d\d:\d\d$/);
     await expect(page.getByRole('link', { name: 'Price data by CoinGecko' })).toHaveAttribute('href', 'https://www.coingecko.com/');
   });
@@ -28,7 +30,7 @@ test.describe('the Solana calculator', () => {
   test('keeps to the last daily close when there is no price today', async ({ page }) => {
     await page.route((url) => url.pathname === '/api/price', (route) => route.fulfill({ status: 503, json: { error: 'No price available right now.' } }));
     await page.goto(PATH);
-    await expect(page.locator('#calcWorth')).toHaveText(dollars(FIRST_DAY_SOL * prices.closes.at(-1)!));
+    await expect(page.locator('#calcWorth')).toHaveText(dollars(SALE_SOL * prices.closes.at(-1)!));
     await expect(page.locator('#calcWhen')).toHaveText(/^at the last daily close, \d+ \w+ \d{4}$/);
     await expect(page.getByRole('link', { name: 'Price data by CoinGecko' })).toBeHidden();
   });
@@ -75,7 +77,7 @@ test.describe('the Solana calculator', () => {
     await page.getByLabel('Amount in US dollars').fill('250');
     await page.getByRole('button', { name: 'Copy a link to this result' }).click();
     await expect(page.getByText('Link copied.')).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/solana-calculator\?amount=250&date=2020-04-10$/);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/solana-calculator\?amount=250&date=2020-03-24$/);
   });
 
   test('says what is wrong with an input next to it, and shows no number meanwhile', async ({ page }) => {
@@ -100,7 +102,11 @@ test.describe('the Solana calculator', () => {
     await expect(amount).toHaveAttribute('aria-invalid', 'false');
 
     await bought.fill('2019-06-01');
-    await expect(page.locator('#calcBoughtErr')).toContainText('Solana did not trade yet on that day.');
+    await expect(page.locator('#calcBoughtErr')).toContainText('Solana could not be bought yet on that day.');
+    await bought.fill('2020-04-01');
+    await expect(page.locator('#calcBoughtErr')).toHaveText('Between the public sale on 24 March 2020 and the first day of trading, 10 April 2020, Solana had no price.');
+    await bought.fill('2020-04-10');
+    await expect(page.locator('#calcRows')).toContainText('at $0.9456 each, the closing price that day');
     // The test clock stands at 1 November 2026.
     await bought.fill('2026-11-02');
     await expect(page.locator('#calcBoughtErr')).toContainText('That day is yet to come, and the calculator only looks back.');
@@ -137,7 +143,11 @@ test.describe('the Solana calculator', () => {
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('listitem')).toHaveText(['Home', 'Solana calculator']);
 
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Solana calculator' })).toHaveAttribute('href', PATH);
+    // The home page's example and the calculator's are the same sum, so they show the same number.
+    await expect(page.locator('#calcWhen')).toContainText("today's price");
+    const worth = await page.locator('#calcWorth').textContent();
     await page.goto('/');
+    await expect(page.locator('.hero-stat')).toContainText(`is ${worth} today.`);
     await expect(page.locator('.hero-note').getByRole('link', { name: 'Try your own amount and date in the Solana calculator' })).toHaveAttribute('href', PATH);
     for (const slug of ['hold-solana-long-term', 'stop-selling-crypto-in-a-dip', 'what-does-hodl-mean']) {
       await page.goto(`/learn/${slug}`);

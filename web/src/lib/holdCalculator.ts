@@ -3,11 +3,15 @@
  * Past prices only. Nothing here looks ahead.
  */
 
-/** One closing price per UTC day, in US dollars, from `start` to `end` without a gap. */
+/**
+ * One closing price per UTC day, in US dollars, from `start` to `end` without a gap. Before the first day of trading there
+ * can be one more price: the public sale, on a day of its own. The days between the two have no price.
+ */
 export interface PriceHistory {
   start: string;
   end: string;
   closes: readonly number[];
+  sale?: { date: string; price: number };
 }
 
 const DAY_MS = 86_400_000;
@@ -62,7 +66,8 @@ export interface HoldInput {
   today: string;
 }
 
-export type DateProblem = 'not-a-date' | 'before-data' | 'after-data' | 'future';
+/** 'no-price-yet' is a day after the public sale and before the first day of trading. */
+export type DateProblem = 'not-a-date' | 'before-data' | 'no-price-yet' | 'after-data' | 'future';
 
 export type HoldProblem =
   | { field: 'amount'; kind: 'not-a-number' | 'not-positive' | 'too-large' }
@@ -70,9 +75,11 @@ export type HoldProblem =
   | { field: 'sold'; kind: DateProblem | 'not-after-buy' };
 
 export interface HoldResult {
-  /** SOL bought with the amount at the closing price on the day of buying. */
+  /** SOL bought with the amount at the price on the day of buying. */
   sol: number;
   buyPrice: number;
+  /** The buying price is the public sale's, not a day's closing price. */
+  atSale: boolean;
   /** What that SOL is worth at today's price. */
   worthNow: number;
   /** worthNow as a multiple of the amount. */
@@ -88,11 +95,16 @@ export interface HoldResult {
 
 export type HoldAnswer = { ok: true; result: HoldResult } | { ok: false; problem: HoldProblem };
 
-function dateProblem(date: string, history: PriceHistory, today: string): DateProblem | null {
+/** The sale is a day to buy on, never one to sell on: nothing traded yet. */
+function dateProblem(date: string, history: PriceHistory, today: string, buying: boolean): DateProblem | null {
   const day = dayNumber(date);
   if (day === null) return 'not-a-date';
   if (date > today) return 'future';
-  if (date < history.start) return 'before-data';
+  if (date < history.start) {
+    const { sale } = history;
+    if (!sale || date < sale.date) return 'before-data';
+    return buying && date === sale.date ? null : 'no-price-yet';
+  }
   if (date > history.end) return 'after-data';
   return null;
 }
@@ -103,15 +115,16 @@ export function hold({ amount, bought, sold, history, priceNow, today }: HoldInp
   if (amount <= 0) return fail({ field: 'amount', kind: 'not-positive' });
   if (amount > MAX_AMOUNT_USD) return fail({ field: 'amount', kind: 'too-large' });
 
-  const boughtProblem = dateProblem(bought, history, today);
+  const boughtProblem = dateProblem(bought, history, today, true);
   if (boughtProblem) return fail({ field: 'bought', kind: boughtProblem });
-  const buyPrice = closeOn(history, bought)!;
+  const atSale = bought === history.sale?.date;
+  const buyPrice = atSale ? history.sale!.price : closeOn(history, bought)!;
   const sol = amount / buyPrice;
   const worthNow = sol * priceNow;
-  const result: HoldResult = { sol, buyPrice, worthNow, multiple: worthNow / amount };
+  const result: HoldResult = { sol, buyPrice, atSale, worthNow, multiple: worthNow / amount };
 
   if (sold !== undefined && sold !== '') {
-    const soldProblem = dateProblem(sold, history, today);
+    const soldProblem = dateProblem(sold, history, today, false);
     if (soldProblem) return fail({ field: 'sold', kind: soldProblem });
     if (sold <= bought) return fail({ field: 'sold', kind: 'not-after-buy' });
     const price = closeOn(history, sold)!;
@@ -132,10 +145,9 @@ export function usd(amount: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
 }
 
-/** A price per SOL: four decimals under a dollar, where two would hide most of the price. */
+/** A price per SOL: up to four decimals under a dollar, where two would hide most of the price. */
 export function usdPrice(price: number): string {
-  const digits = price < 1 ? 4 : 2;
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(price);
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: price < 1 ? 4 : 2 }).format(price);
 }
 
 export function solAmount(sol: number): string {
@@ -170,10 +182,10 @@ export interface HoldView {
 
 /** `when` names the price used for today: "at today's price, 14:30" or "at the last daily close, 25 November 2026". */
 export function holdView(input: Pick<HoldInput, 'amount' | 'bought' | 'sold'>, result: HoldResult, when: string): HoldView {
-  const lead = `${usd(input.amount)} of Solana bought on ${longDate(input.bought)} is worth`;
+  const lead = `${usd(input.amount)} of Solana bought ${result.atSale ? 'at the public sale on' : 'on'} ${longDate(input.bought)} is worth`;
   const worth = usd(result.worthNow);
   const rows: HoldRow[] = [
-    { label: 'Solana bought', value: solAmount(result.sol), note: `at ${usdPrice(result.buyPrice)} each, the closing price that day` },
+    { label: 'Solana bought', value: solAmount(result.sol), note: `at ${usdPrice(result.buyPrice)} each, ${result.atSale ? 'the public sale price' : 'the closing price that day'}` },
     { label: 'Compared with the amount', value: changeText(result.multiple), note: `${usd(Math.abs(result.worthNow - input.amount))} ${result.worthNow >= input.amount ? 'more' : 'less'}` },
   ];
   let spoken = `${lead} ${worth} ${when}: ${changeText(result.multiple)}.`;
@@ -189,7 +201,10 @@ export function holdView(input: Pick<HoldInput, 'amount' | 'bought' | 'sold'>, r
 
 /** What to tell the visitor about an input the calculator cannot use. */
 export function problemText(problem: HoldProblem, history: PriceHistory): string {
-  const range = `The prices run from ${longDate(history.start)} to ${longDate(history.end)}.`;
+  const { sale } = history;
+  const range = sale
+    ? `The prices start with the public sale on ${longDate(sale.date)}, then run daily from ${longDate(history.start)} to ${longDate(history.end)}.`
+    : `The prices run from ${longDate(history.start)} to ${longDate(history.end)}.`;
   switch (problem.kind) {
     case 'not-a-number':
       return 'Type an amount in US dollars, like 1000 or 250.50.';
@@ -202,7 +217,9 @@ export function problemText(problem: HoldProblem, history: PriceHistory): string
     case 'future':
       return `That day is yet to come, and the calculator only looks back. ${range}`;
     case 'before-data':
-      return `Solana did not trade yet on that day. ${range}`;
+      return `Solana could not be bought yet on that day. ${range}`;
+    case 'no-price-yet':
+      return `Between the public sale${sale ? ` on ${longDate(sale.date)}` : ''} and the first day of trading, ${longDate(history.start)}, Solana had no price.`;
     case 'after-data':
       return `That day has no closing price here yet. ${range}`;
     case 'not-after-buy':

@@ -1,4 +1,5 @@
 import { type Address, address } from '@solana/kit';
+import { PUBLIC_SALE } from './lib/publicSale.ts';
 
 export type Cluster = 'devnet' | 'mainnet';
 
@@ -118,4 +119,4 @@ export const REPOSITORY_URL = 'https://github.com/nevsnirG/SolLock';
 export const LEGAL_DRAFT = false;
 
 /** SOL's CoinList public-sale price in 2020, as announced by the Solana Foundation. */
-export const SALE_PRICE_2020_USD = 0.22;
+export const SALE_PRICE_2020_USD = PUBLIC_SALE.price;

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { SALE_PRICE_2020_USD } from '../src/config.ts';
 import data from '../src/data/sol-usd-daily.json';
 import { changeText, closeOn, dayNumber, hold, holdView, MAX_AMOUNT_USD, parseAmount, type PriceHistory, problemText, solAmount, usd, usdPrice } from '../src/lib/holdCalculator.ts';
+import { SOL_PRICES } from '../src/lib/solPrices.ts';
 
 /** Five days: 1 to 5 January 2024. */
 const history: PriceHistory = { start: '2024-01-01', end: '2024-01-05', closes: [10, 20, 5, 40, 25] };
@@ -13,7 +15,7 @@ const problem = (input: Partial<Parameters<typeof hold>[0]>) => {
 describe('the hold calculation', () => {
   it('divides the amount by the closing price that day, and values the SOL at today’s price', () => {
     const answer = hold({ amount: 1000, bought: '2024-01-02', ...base });
-    expect(answer).toEqual({ ok: true, result: { sol: 50, buyPrice: 20, worthNow: 2500, multiple: 2.5 } });
+    expect(answer).toEqual({ ok: true, result: { sol: 50, buyPrice: 20, atSale: false, worthNow: 2500, multiple: 2.5 } });
   });
 
   it('shows a loss as plainly as a gain', () => {
@@ -77,6 +79,47 @@ describe('the hold calculation', () => {
   });
 });
 
+describe('the public sale', () => {
+  /** A sale on 20 December 2023 at $2, then daily prices from 1 January 2024. */
+  const withSale: PriceHistory = { ...history, sale: { date: '2023-12-20', price: 2 } };
+  const ask = (input: Partial<Parameters<typeof hold>[0]>) => hold({ amount: 1000, bought: '2023-12-20', ...base, history: withSale, ...input });
+
+  it('is a day to buy on, at the sale price', () => {
+    expect(ask({})).toEqual({ ok: true, result: { sol: 500, buyPrice: 2, atSale: true, worthNow: 25_000, multiple: 25 } });
+  });
+
+  it('can be followed by a selling date once trading has begun', () => {
+    expect(ask({ sold: '2024-01-04' })).toMatchObject({ ok: true, result: { atSale: true, sold: { price: 40, proceeds: 20_000, holdingAhead: 5000 } } });
+  });
+
+  it('leaves the days between it and the first day of trading without a price, for buying and for selling', () => {
+    expect(ask({ bought: '2023-12-21' })).toEqual({ ok: false, problem: { field: 'bought', kind: 'no-price-yet' } });
+    expect(ask({ bought: '2023-12-31' })).toEqual({ ok: false, problem: { field: 'bought', kind: 'no-price-yet' } });
+    expect(ask({ sold: '2023-12-25' })).toEqual({ ok: false, problem: { field: 'sold', kind: 'no-price-yet' } });
+    expect(ask({ bought: '2023-12-19' })).toEqual({ ok: false, problem: { field: 'bought', kind: 'before-data' } });
+    expect(ask({ bought: '2024-01-01' })).toMatchObject({ ok: true, result: { atSale: false, buyPrice: 10 } });
+  });
+
+  it('is named in the answer and in what is said about a day without a price', () => {
+    const answer = ask({});
+    if (!answer.ok) throw new Error('expected a result');
+    const view = holdView({ amount: 1000, bought: '2023-12-20' }, answer.result, 'now');
+    expect(view.lead).toBe('$1,000 of Solana bought at the public sale on 20 December 2023 is worth');
+    expect(view.rows[0]).toEqual({ label: 'Solana bought', value: '500 SOL', note: 'at $2.00 each, the public sale price' });
+    expect(problemText({ field: 'bought', kind: 'no-price-yet' }, withSale)).toBe('Between the public sale on 20 December 2023 and the first day of trading, 1 January 2024, Solana had no price.');
+    expect(problemText({ field: 'bought', kind: 'before-data' }, withSale)).toBe(
+      'Solana could not be bought yet on that day. The prices start with the public sale on 20 December 2023, then run daily from 1 January 2024 to 5 January 2024.',
+    );
+  });
+
+  it('on file is the one the home page uses: $0.22 on 24 March 2020, before the first day of trading', () => {
+    expect(SOL_PRICES.sale).toEqual({ date: '2020-03-24', price: SALE_PRICE_2020_USD });
+    expect(SOL_PRICES.sale!.date < SOL_PRICES.start).toBe(true);
+    const answer = hold({ amount: 1000, bought: '2020-03-24', history: SOL_PRICES, priceNow: 100, today: '2026-11-26' });
+    expect(answer.ok && Math.floor(answer.result.sol)).toBe(4545);
+  });
+});
+
 describe('dates and prices', () => {
   it('number the days, and know a real date from a made-up one', () => {
     expect(dayNumber('1970-01-02')).toBe(1);
@@ -113,6 +156,7 @@ describe('the words around the numbers', () => {
     expect(usd(74523.4)).toBe('$74,523');
     expect(usd(12.5)).toBe('$12.50');
     expect(usdPrice(0.9456)).toBe('$0.9456');
+    expect(usdPrice(0.22)).toBe('$0.22');
     expect(usdPrice(70.47)).toBe('$70.47');
     expect(solAmount(1057.5296)).toBe('1,057.53 SOL');
     expect(solAmount(0.01234567)).toBe('0.01235 SOL');
@@ -144,14 +188,14 @@ describe('the words around the numbers', () => {
   });
 
   it('explain each problem, with the range of the prices where that helps', () => {
-    expect(problemText({ field: 'bought', kind: 'before-data' }, history)).toBe('Solana did not trade yet on that day. The prices run from 1 January 2024 to 5 January 2024.');
+    expect(problemText({ field: 'bought', kind: 'before-data' }, history)).toBe('Solana could not be bought yet on that day. The prices run from 1 January 2024 to 5 January 2024.');
     expect(problemText({ field: 'bought', kind: 'future' }, history)).toContain('only looks back');
     expect(problemText({ field: 'sold', kind: 'not-after-buy' }, history)).toBe('The selling date has to be after the buying date.');
     expect(problemText({ field: 'amount', kind: 'too-large' }, history)).toBe('The calculator stops at $1,000,000,000.');
   });
 
   it('never look ahead', () => {
-    const texts = [problemText({ field: 'bought', kind: 'future' }, history), holdView({ amount: 1, bought: '2024-01-01' }, { sol: 1, buyPrice: 1, worthNow: 2, multiple: 2 }, 'now').spoken];
+    const texts = [problemText({ field: 'bought', kind: 'future' }, history), holdView({ amount: 1, bought: '2024-01-01' }, { sol: 1, buyPrice: 1, atSale: false, worthNow: 2, multiple: 2 }, 'now').spoken];
     for (const text of texts) expect(text).not.toMatch(/will be worth|projected|expected/i);
   });
 });

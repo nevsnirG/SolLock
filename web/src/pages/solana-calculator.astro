@@ -1,6 +1,7 @@
 ---
 import '../styles/calculator.css';
-import prices from '../data/sol-usd-daily.json';
+import { PUBLIC_SALE } from '../lib/publicSale.ts';
+import { SOL_PRICES as prices } from '../lib/solPrices.ts';
 import Base from '../layouts/Base.astro';
 import { hold, holdView } from '../lib/holdCalculator.ts';
 import { breadcrumbs } from '../lib/structured.ts';
@@ -12,10 +13,10 @@ const longDate = (date: string) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
 /**
- * The example the page is built with, so it has an answer before any script runs: $1,000 on the first day of the prices,
+ * The example the page is built with, so it has an answer before any script runs: $1,000 at the public sale, as on the home page,
  * valued at the last daily close. In the browser the script values it at today's price instead.
  */
-const EXAMPLE = { amount: 1000, bought: prices.start };
+const EXAMPLE = { amount: 1000, bought: PUBLIC_SALE.date };
 const lastClose = prices.closes.at(-1)!;
 const lastCloseNote = `at the last daily close, ${longDate(prices.end)}`;
 const answer = hold({ ...EXAMPLE, history: prices, priceNow: lastClose, today: prices.end });
@@ -35,7 +36,7 @@ const guides = [
 
 <Base
   title={TITLE}
-  description="What a past purchase of Solana would be worth today: pick an amount and a date from April 2020 on. Past prices only, with what the number leaves out."
+  description="What a past purchase of Solana would be worth today: pick an amount and a date, from the 2020 public sale on. Past prices only, with what the number leaves out."
   structured={[breadcrumbs(PATH, [{ name: 'Solana calculator' }])]}
 >
   <nav class="crumbs" aria-label="Breadcrumb">
@@ -62,7 +63,8 @@ const guides = [
       </div>
       <div class="calc-field">
         <label for="calcBought">Bought on</label>
-        <input class="date-input" id="calcBought" name="date" type="date" min={prices.start} max={prices.end} value={EXAMPLE.bought} aria-describedby="calcBoughtErr" />
+        <input class="date-input" id="calcBought" name="date" type="date" min={PUBLIC_SALE.date} max={prices.end} value={EXAMPLE.bought} aria-describedby="calcBoughtHelp calcBoughtErr" />
+        <p class="help" id="calcBoughtHelp">Any day from {longDate(prices.start)}, or {longDate(PUBLIC_SALE.date)} for the public sale.</p>
         <p class="err" id="calcBoughtErr" hidden></p>
       </div>
       <div class="calc-field">
@@ -124,9 +126,9 @@ const guides = [
       and says so.
     </p>
     <p>
-      Solana was sold to the public once before that, in an auction on 24 March 2020 at $0.22. That was a single sale before trading began, so
-      it has no place in a list of daily prices. The example on <a href="/">the home page</a> starts from it, which is why it shows more Solana
-      for $1,000 than the first day here does.
+      One price is not a closing price. On {longDate(PUBLIC_SALE.date)}, before any trading, Solana was sold to the public once, in an auction
+      at $0.22 that was not open to buyers in every country. Pick that date and the calculator uses the sale price, as the example on{' '}
+      <a href="/">the home page</a> does. Between the sale and the first day of trading Solana had no price, so those days give no result.
     </p>
 
     <h2>What it leaves out</h2>
@@ -172,7 +174,7 @@ const guides = [
 </Base>
 
 <script>
-  import prices from '../data/sol-usd-daily.json';
+  import { SOL_PRICES as prices } from '../lib/solPrices.ts';
   import { hold, type HoldAnswer, holdView, parseAmount, problemText } from '../lib/holdCalculator.ts';
 
   const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
