@@ -59,7 +59,7 @@ export interface Crumb {
   path?: string;
 }
 
-/** The trail from the home page to the page at `path`. The home page is added. */
+/** The trail from the home page to the page at `path`, for pages that show one. The home page is added. */
 export const breadcrumbs = (path: string, crumbs: readonly Crumb[]): Node => ({
   '@type': 'BreadcrumbList',
   '@id': `${absolute(path)}#breadcrumb`,

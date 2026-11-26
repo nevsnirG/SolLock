@@ -102,6 +102,8 @@ test.describe('every page', () => {
       const types = (JSON.parse(blocks[0]!) as { '@graph': { '@type': string }[] })['@graph'].map((node) => node['@type']);
       expect(types.slice(0, 2), path).toEqual(['Organization', 'WebSite']);
       if (path === '/') expect(types, path).toContain('WebApplication');
+      // A breadcrumb trail is described only where the page shows one.
+      expect(types.includes('BreadcrumbList'), path).toBe(html.includes('aria-label="Breadcrumb"'));
     }
   });
 
@@ -117,6 +119,8 @@ test.describe('every page', () => {
     const response = await page.goto('/no-such-page');
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: "This page doesn't exist" })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   });
 
   test('offer icons that load, including the /favicon.ico that mobile wallets ask for', async ({ page, request }) => {
@@ -282,7 +286,9 @@ test.describe('the home page example', () => {
     await expect(page.locator('.hero-stat')).toHaveText(`$1,000 in Solana in 2020 is $${worth} today.`);
     await expect(page.getByText("That's 682× your money, for anyone who held on.")).toBeVisible();
     await expect(page.getByText('Holding is the hard part.', { exact: false })).toContainText('held on. Holding is the hard part.');
-    await expect(page.getByText(/today's price is from CoinGecko at \d\d:\d\d\. Past results are no guarantee of future results: crypto prices move both ways\./)).toBeVisible();
+    const note = page.locator('#priceNote');
+    await expect(note).toHaveText(/today's price is from \d\d:\d\d\. Price data by CoinGecko\. Past results are no guarantee of future results: crypto prices move both ways\./);
+    await expect(note.getByRole('link', { name: 'Price data by CoinGecko' })).toHaveAttribute('href', 'https://www.coingecko.com/');
   });
 
   test('leaves the sentence about the multiple out of the page until it has its number', async ({ page, request }) => {
@@ -444,6 +450,7 @@ test.describe('the guides', () => {
     const robots = await (await request.get('/robots.txt')).text();
     const sitemapUrl = robots.match(/^Sitemap: (\S+)$/m)?.[1];
     expect(sitemapUrl).toBeDefined();
+    expect(robots).toContain('Disallow: /api/');
 
     const locs = async (path: string) =>
       [...(await (await request.get(path)).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);

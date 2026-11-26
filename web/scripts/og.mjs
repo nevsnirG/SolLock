@@ -94,6 +94,21 @@ const images = {
     title: 'The custodian address nobody has a key for.',
     sub: 'Every SolLock lock names it. Here is how it is made.',
   }),
+  'faq.png': card({
+    kicker: 'Questions',
+    title: 'Can I unlock early? No, and here is why.',
+    sub: 'Lost keys, cost, gifts, and what happens if this site goes away.',
+  }),
+  'lock.png': card({
+    kicker: 'Lock Solana',
+    title: 'Pick an amount and a date. Sign once.',
+    sub: 'Until the date nobody can move it, not even you. A test lock is free.',
+  }),
+  'about.png': card({
+    kicker: 'About SolLock',
+    title: 'Who runs it, how it earns, how to check it.',
+    sub: 'Your Solana and your keys stay with you the whole time.',
+  }),
   'learn.png': card({
     kicker: 'Guides',
     title: 'How a Solana time lock works.',

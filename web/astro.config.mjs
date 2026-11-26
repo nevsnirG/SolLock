@@ -8,8 +8,9 @@ import { defineConfig } from 'astro/config';
 const here = fileURLToPath(new URL('.', import.meta.url));
 
 /**
- * When each page last changed, for the sitemap's lastmod: a guide from its frontmatter, the learn page from the newest
- * guide, and every other page from the last commit to its file. A shallow clone has no such history, so those stay unmarked.
+ * When each page last changed, for the sitemap's lastmod: a guide from its frontmatter, and every other page from the
+ * last commit to its file. The home page and the learn page list the guides, so they also change with the newest guide:
+ * they take the later of the two. A shallow clone has no history, so there only the guides and the learn page are marked.
  */
 function lastModified() {
   const dates = new Map();
@@ -24,11 +25,13 @@ function lastModified() {
   }
   if (newestGuide) dates.set('/learn', newestGuide);
   if (git('rev-parse', '--is-shallow-repository') === 'false') {
+    const later = (a, b) => (!a || Date.parse(b) > Date.parse(a) ? b : a);
     for (const file of readdirSync(new URL('./src/pages/', import.meta.url))) {
       if (!file.endsWith('.astro')) continue;
       const path = file === 'index.astro' ? '/' : `/${file.slice(0, -6)}`;
-      const date = git('log', '-1', '--format=%cI', '--', `src/pages/${file}`);
-      if (date && !dates.has(path)) dates.set(path, date);
+      const committed = git('log', '-1', '--format=%cI', '--', `src/pages/${file}`);
+      if (!committed) continue;
+      dates.set(path, path === '/' || path === '/learn' ? later(newestGuide, committed) : committed);
     }
   }
   return dates;

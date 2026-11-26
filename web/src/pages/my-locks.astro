@@ -3,7 +3,10 @@ import MyLocks from '../islands/MyLocks.tsx';
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="My locks" description="Your SolLock locks, read straight from the Solana blockchain.">
+<Base
+  title="My locks: see and withdraw your Solana locks"
+  description="See the Solana locks you made and the ones given to you, read straight from the blockchain, and withdraw them from their unlock date."
+>
   <section class="page-intro">
     <h1>My locks</h1>
     <p>The locks you made and the ones given to you, read straight from the blockchain.</p>
@@ -16,4 +19,28 @@ import Base from '../layouts/Base.astro';
       </noscript>
     </div>
   </MyLocks>
+
+  <!-- Plain text under the tool, for readers and search engines that meet the page before a wallet does. -->
+  <section class="locks-page locks-how" aria-labelledby="howLocksTitle">
+    <h2 id="howLocksTitle">How this page works</h2>
+    <ul>
+      <li>
+        <strong>It reads the blockchain.</strong> Connect the wallet you locked with, or the wallet a lock was given to, and the page lists that
+        wallet's locks straight from the Solana network. Each lock shows its amount and the date it opens.
+      </li>
+      <li>
+        <strong>From the date, withdrawing is one step.</strong> You approve it in your wallet, and everything in the lock comes back, the rent
+        deposit included. Before the date the network refuses every withdrawal.{' '}
+        <a href="/learn/withdraw-solana-stake-account-after-lockup">How to withdraw after the lockup ends</a>
+      </li>
+      <li>
+        <strong>A lock can be found by its address.</strong> The recovery note you got with a lock names its address. Paste it into the
+        lookup under the list to read that lock on its own, with or without a wallet.
+      </li>
+      <li>
+        <strong>Other Solana tools can do the same.</strong> A lock is a regular account on the Solana blockchain, so a block explorer shows it
+        too. <a href="/learn/verify-solana-lock-on-chain">How to check a lock on the blockchain</a>
+      </li>
+    </ul>
+  </section>
 </Base>

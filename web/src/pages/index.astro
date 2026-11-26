@@ -500,7 +500,15 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
     const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(asOf * 1000);
     const note = element('priceNote');
     if (note) {
-      note.textContent = `${usd(sale, 2)} was Solana's public sale price on 24 March 2020; today's price is from CoinGecko at ${time}. Past results are no guarantee of future results: crypto prices move both ways.`;
+      // CoinGecko asks for its name next to its data, as a link.
+      const source = document.createElement('a');
+      source.href = 'https://www.coingecko.com/';
+      source.textContent = 'Price data by CoinGecko';
+      note.replaceChildren(
+        `${usd(sale, 2)} was Solana's public sale price on 24 March 2020; today's price is from ${time}. `,
+        source,
+        '. Past results are no guarantee of future results: crypto prices move both ways.',
+      );
     }
   }
 

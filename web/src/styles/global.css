@@ -1389,6 +1389,29 @@ body[data-view='success'] .intro {
 .locks-empty {
   text-align: center;
 }
+/* What the page does, in words, under the tool. */
+.locks-how {
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 15.5px;
+}
+.locks-how h2 {
+  font-size: 20px;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+.locks-how ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+}
+.locks-how strong {
+  color: var(--ink);
+  font-weight: 600;
+}
 .locks-empty p {
   margin: 0 auto;
   color: var(--ink-2);

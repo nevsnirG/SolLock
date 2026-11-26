@@ -1,7 +1,7 @@
 ---
 import { BUSINESS, REPOSITORY_URL } from '../config.ts';
 import Base from '../layouts/Base.astro';
-import { absolute, breadcrumbs, type Node, ORGANIZATION, WEBSITE } from '../lib/structured.ts';
+import { absolute, type Node, ORGANIZATION, WEBSITE } from '../lib/structured.ts';
 
 const mail = `mailto:${BUSINESS.email}`;
 const structured: Node[] = [
@@ -14,13 +14,13 @@ const structured: Node[] = [
     mainEntity: { '@id': ORGANIZATION['@id'] },
     isPartOf: { '@id': WEBSITE['@id'] },
   },
-  breadcrumbs('/about', [{ name: 'About' }]),
 ];
 ---
 
 <Base
   title="About SolLock: who runs it, how it earns, how to check it"
   description="Who runs SolLock, how it makes money, where your Solana and your keys are while it is locked, and how to check all of it yourself."
+  image="/og/about.png"
   structured={structured}
 >
   <h1 class="section-title">About SolLock</h1>

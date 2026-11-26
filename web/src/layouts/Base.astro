@@ -6,7 +6,7 @@ import Header from '../components/Header.astro';
 import { CLUSTER, SITE_DESCRIPTION, SITE_TITLE } from '../config.ts';
 import { jsonLd } from '../lib/jsonLd.ts';
 import { pageTitle } from '../lib/pageTitle.ts';
-import { breadcrumbs, graph, type Node } from '../lib/structured.ts';
+import { graph, type Node } from '../lib/structured.ts';
 
 interface Props {
   title?: string;
@@ -17,10 +17,7 @@ interface Props {
   type?: 'website' | 'article';
   published?: Date;
   modified?: Date;
-  /**
-   * The page's own schema.org nodes, added to the organisation and the website that every page carries.
-   * Left out, a page gets a breadcrumb trail; the home page and a page kept out of search get nothing more.
-   */
+  /** The page's own schema.org nodes, added to the organisation and the website that every page carries. */
   structured?: readonly Node[];
   /** The page lays out its own full-width sections, so <main> adds no column or padding around them. */
   bleed?: boolean;
@@ -35,7 +32,7 @@ const {
   type = 'website',
   published,
   modified,
-  structured,
+  structured = [],
   bleed = false,
   noindex = false,
 } = Astro.props;
@@ -43,7 +40,6 @@ const fullTitle = pageTitle(title ?? SITE_TITLE);
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
 const canonical = new URL(path, Astro.site);
 const modifiedAt = modified ?? published;
-const nodes = structured ?? (path === '/' || noindex ? [] : [breadcrumbs(path, [{ name: title ?? 'SolLock' }])]);
 ---
 
 <!doctype html>
@@ -62,12 +58,13 @@ const nodes = structured ?? (path === '/' || noindex ? [] : [breadcrumbs(path, [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href={canonical} />
+    <!-- A page kept out of search, like the 404 page, has no address to prefer. -->
+    {!noindex && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="SolLock" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -76,7 +73,7 @@ const nodes = structured ?? (path === '/' || noindex ? [] : [breadcrumbs(path, [
     {modifiedAt && <meta property="article:modified_time" content={modifiedAt.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     {(noindex || CLUSTER === 'devnet') && <meta name="robots" content="noindex" />}
-    <script type="application/ld+json" set:html={jsonLd(graph(nodes))} />
+    <script type="application/ld+json" set:html={jsonLd(graph(structured))} />
     <slot name="head" />
   </head>
   <body>
