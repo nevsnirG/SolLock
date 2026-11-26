@@ -155,7 +155,7 @@ html:not(.js) .hero-sub b.pending {
   margin: 28px 0 0;
   max-width: 58ch;
   /* Room for the longer sentence that names the price source and its time. */
-  min-height: 3lh;
+  min-height: 4lh;
 }
 
 /* The form: a sheet of paper on the ink, light in the light theme and raised ink in the dark one. */
@@ -1096,7 +1096,7 @@ html:not(.js) .needs-js {
 }
 @media (max-width: 560px) {
   .hero-note {
-    min-height: 4lh;
+    min-height: 5lh;
   }
   .hero-cta .btn {
     flex: 1 1 100%;

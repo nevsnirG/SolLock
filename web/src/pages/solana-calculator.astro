@@ -1,0 +1,314 @@
+---
+import '../styles/calculator.css';
+import prices from '../data/sol-usd-daily.json';
+import Base from '../layouts/Base.astro';
+import { hold, holdView } from '../lib/holdCalculator.ts';
+import { breadcrumbs } from '../lib/structured.ts';
+
+const PATH = '/solana-calculator';
+const TITLE = 'Solana calculator: what if you had bought and held?';
+
+const longDate = (date: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+
+/**
+ * The example the page is built with, so it has an answer before any script runs: $1,000 on the first day of the prices,
+ * valued at the last daily close. In the browser the script values it at today's price instead.
+ */
+const EXAMPLE = { amount: 1000, bought: prices.start };
+const lastClose = prices.closes.at(-1)!;
+const lastCloseNote = `at the last daily close, ${longDate(prices.end)}`;
+const answer = hold({ ...EXAMPLE, history: prices, priceNow: lastClose, today: prices.end });
+if (!answer.ok) throw new Error('The example on the calculator page has no answer.');
+const view = holdView(EXAMPLE, answer.result, lastCloseNote);
+
+/** How many days closed above the latest close: buying on any of them shows a loss at that close. */
+const daysAbove = prices.closes.filter((close) => close > lastClose).length;
+const count = (n: number) => n.toLocaleString('en-US');
+
+const guides = [
+  { href: '/learn/hold-solana-long-term', title: 'How to hold Solana for the long term' },
+  { href: '/learn/stop-selling-crypto-in-a-dip', title: 'How to stop yourself from selling crypto in a dip' },
+  { href: '/learn/what-does-hodl-mean', title: 'What HODL means, and why holding is harder than it sounds' },
+];
+---
+
+<Base
+  title={TITLE}
+  description="What a past purchase of Solana would be worth today: pick an amount and a date from April 2020 on. Past prices only, with what the number leaves out."
+  structured={[breadcrumbs(PATH, [{ name: 'Solana calculator' }])]}
+>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li aria-current="page">Solana calculator</li>
+    </ol>
+  </nav>
+  <h1 class="section-title calc-title">{TITLE}</h1>
+  <p class="lede">
+    Pick an amount and a day in the past. The calculator shows how much Solana that bought and what it is worth at today's price. Add a selling
+    date to see what selling on that day gave.
+  </p>
+
+  <div class="calc">
+    <form class="flow-card calc-form" id="calcForm" action={PATH} method="get" novalidate aria-label="Amount and dates">
+      <div class="calc-field">
+        <label for="calcAmount">Amount in US dollars</label>
+        <div class="calc-money">
+          <span aria-hidden="true">$</span>
+          <input id="calcAmount" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value={EXAMPLE.amount} aria-describedby="calcAmountErr" />
+        </div>
+        <p class="err" id="calcAmountErr" hidden></p>
+      </div>
+      <div class="calc-field">
+        <label for="calcBought">Bought on</label>
+        <input class="date-input" id="calcBought" name="date" type="date" min={prices.start} max={prices.end} value={EXAMPLE.bought} aria-describedby="calcBoughtErr" />
+        <p class="err" id="calcBoughtErr" hidden></p>
+      </div>
+      <div class="calc-field">
+        <label for="calcSold">Sold on <span>(optional)</span></label>
+        <input class="date-input" id="calcSold" name="sold" type="date" min={prices.start} max={prices.end} aria-describedby="calcSoldHelp calcSoldErr" />
+        <p class="help" id="calcSoldHelp">Leave it empty to hold until today.</p>
+        <p class="err" id="calcSoldErr" hidden></p>
+      </div>
+      <div class="calc-actions">
+        <button type="button" class="btn ghost small" id="calcCopy">Copy a link to this result</button>
+        <span class="help" id="calcCopied" role="status"></span>
+      </div>
+    </form>
+
+    <section class="flow-card calc-result" aria-labelledby="calcResultTitle">
+      <h2 class="vh" id="calcResultTitle">Result</h2>
+      <div id="calcOut" data-last-close={lastClose} data-last-close-note={lastCloseNote}>
+        <p class="calc-lead" id="calcLead">{view.lead}</p>
+        <p class="calc-worth" id="calcWorth">{view.worth}</p>
+        <p class="calc-when" id="calcWhen">{view.when}</p>
+        <dl class="calc-rows" id="calcRows">
+          {
+            view.rows.map((row) => (
+              <div>
+                <dt>{row.label}</dt>
+                <dd>
+                  {row.value}
+                  {row.note && <small>{row.note}</small>}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <p class="calc-none" id="calcNone" hidden></p>
+      <!-- Said to screen readers once the typing stops, not on every key. -->
+      <p class="vh" id="calcSpoken" role="status" aria-live="polite"></p>
+      <p class="calc-caution">Past results are no guarantee of future results: crypto prices move both ways.</p>
+      <p class="calc-source" id="calcSource" hidden>Today's price: <a href="https://www.coingecko.com/">Price data by CoinGecko</a></p>
+    </section>
+  </div>
+  <noscript>
+    <p class="note calc-noscript">This is one example. With JavaScript on, you can fill in your own amount and dates.</p>
+  </noscript>
+
+  <div class="prose calc-prose">
+    <h2>How the number is worked out</h2>
+    <p>
+      The amount in US dollars is divided by Solana's closing price on the day you pick. That is how much Solana the amount bought. Multiplied
+      by today's price, it is the value today. With a selling date, the same Solana is also valued at the closing price on that day, and the two
+      outcomes are shown side by side. Days run from midnight to midnight UTC, and the closing price is the last price of the day.
+    </p>
+
+    <h2>Where the prices come from</h2>
+    <p>
+      The closing prices are those of one large exchange, from {longDate(prices.start)}, the first day Solana traded there, to {longDate(prices.end)}.
+      They are quoted in dollar stablecoins, which follow the US dollar closely, and other exchanges differed a little on the same day. Today's
+      price is the one the rest of this site uses, fetched when the page opens. If it cannot be fetched, the calculator uses the last daily close
+      and says so.
+    </p>
+    <p>
+      Solana was sold to the public once before that, in an auction on 24 March 2020 at $0.22. That was a single sale before trading began, so
+      it has no place in a list of daily prices. The example on <a href="/">the home page</a> starts from it, which is why it shows more Solana
+      for $1,000 than the first day here does.
+    </p>
+
+    <h2>What it leaves out</h2>
+    <ul>
+      <li><strong>Fees.</strong> Exchanges charge for buying and selling, and the price you get is rarely the closing price to the cent.</li>
+      <li><strong>Taxes.</strong> They depend on where you live. Nothing here is tax advice.</li>
+      <li><strong>Staking.</strong> Solana that was staked earned rewards over these years. The calculator counts none.</li>
+      <li>
+        <strong>The holding itself.</strong> The sum assumes nobody sold on the way. Between 6 November 2021 and 29 December 2022 the closing
+        price fell by 96%, from $258.44 to $9.64, and the calculator steps straight over that.
+      </li>
+    </ul>
+
+    <h2>What it says about the future</h2>
+    <p>
+      Nothing. Past results are no guarantee of future results: crypto prices move both ways. On {count(daysAbove)} of the {count(prices.closes.length)}
+      days in these prices, Solana closed higher than at the latest close, so an amount put in on any of those days was worth less at that
+      close. <a href={`${PATH}?amount=1000&date=2021-11-06`}>6 November 2021 is one of them.</a>
+    </p>
+    <p>The calculator shows what happened to one coin over a few years. What comes next, for Solana or anything else, nobody knows.</p>
+  </div>
+
+  <aside class="guide-cta" aria-label="Try it">
+    <p>A lock keeps your Solana where it is until a date you choose. It does nothing about the price. A test lock is free.</p>
+    <div class="guide-cta-buttons">
+      <a class="btn cta" href="/lock">Lock Solana</a>
+      <a class="btn ghost" href="/lock?test">Try a free test lock</a>
+    </div>
+  </aside>
+
+  <section class="related" aria-labelledby="relatedTitle">
+    <h2 id="relatedTitle">Keep reading</h2>
+    <ul>
+      {
+        guides.map((guide) => (
+          <li>
+            <a href={guide.href}>{guide.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import prices from '../data/sol-usd-daily.json';
+  import { hold, type HoldAnswer, holdView, parseAmount, problemText } from '../lib/holdCalculator.ts';
+
+  const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+  const form = element<HTMLFormElement>('calcForm');
+  const out = element('calcOut');
+  const none = element('calcNone');
+  const inputs = {
+    amount: element<HTMLInputElement>('calcAmount'),
+    bought: element<HTMLInputElement>('calcBought'),
+    sold: element<HTMLInputElement>('calcSold'),
+  };
+  const errors = { amount: element('calcAmountErr'), bought: element('calcBoughtErr'), sold: element('calcSoldErr') };
+
+  // Until today's price arrives, and when it cannot be fetched, "today" is the last daily close, as in the page as built.
+  let priceNow = Number(out?.dataset.lastClose);
+  let when = out?.dataset.lastCloseNote ?? '';
+
+  const values = () => ({ amount: inputs.amount?.value ?? '', bought: inputs.bought?.value ?? '', sold: inputs.sold?.value ?? '' });
+
+  function answerFor({ amount, bought, sold }: ReturnType<typeof values>): HoldAnswer {
+    const parsed = parseAmount(amount);
+    if (parsed === null) return { ok: false, problem: { field: 'amount', kind: 'not-a-number' } };
+    return hold({ amount: parsed, bought, sold, history: prices, priceNow, today: new Date().toISOString().slice(0, 10) });
+  }
+
+  // For screen readers, said once the typing stops rather than on every key.
+  let speaking: ReturnType<typeof setTimeout> | undefined;
+  function say(text: string) {
+    clearTimeout(speaking);
+    speaking = setTimeout(() => {
+      const spoken = element('calcSpoken');
+      if (spoken) spoken.textContent = text;
+    }, 700);
+  }
+
+  function show(announce: boolean) {
+    if (!out || !none) return;
+    const typed = values();
+    const answer = answerFor(typed);
+    for (const field of ['amount', 'bought', 'sold'] as const) {
+      const message = !answer.ok && answer.problem.field === field ? problemText(answer.problem, prices) : '';
+      const error = errors[field];
+      if (error) {
+        error.textContent = message;
+        error.hidden = message === '';
+      }
+      inputs[field]?.setAttribute('aria-invalid', String(message !== ''));
+    }
+    out.hidden = !answer.ok;
+    none.hidden = answer.ok;
+    if (!answer.ok) {
+      none.textContent = `No result yet. ${problemText(answer.problem, prices)}`;
+      if (announce) say(none.textContent);
+      return;
+    }
+    const view = holdView({ amount: parseAmount(typed.amount)!, bought: typed.bought, sold: typed.sold }, answer.result, when);
+    for (const [id, text] of [
+      ['calcLead', view.lead],
+      ['calcWorth', view.worth],
+      ['calcWhen', view.when],
+    ] as const) {
+      const target = element(id);
+      if (target) target.textContent = text;
+    }
+    element('calcRows')?.replaceChildren(
+      ...view.rows.map((row) => {
+        const group = document.createElement('div');
+        const label = document.createElement('dt');
+        const value = document.createElement('dd');
+        label.textContent = row.label;
+        value.textContent = row.value;
+        if (row.note) {
+          const note = document.createElement('small');
+          note.textContent = row.note;
+          value.append(note);
+        }
+        group.append(label, value);
+        return group;
+      }),
+    );
+    if (announce) say(view.spoken);
+  }
+
+  /** The address that shows this result again: the inputs as typed, the selling date only when there is one. */
+  function resultUrl(): string {
+    const { amount, bought, sold } = values();
+    const query = new URLSearchParams({ amount: amount.trim(), date: bought });
+    if (sold) query.set('sold', sold);
+    return `${location.origin}${location.pathname}?${query}`;
+  }
+
+  if (form) {
+    // A shared link carries its inputs in the address.
+    const query = new URLSearchParams(location.search);
+    for (const [field, name] of [
+      ['amount', 'amount'],
+      ['bought', 'date'],
+      ['sold', 'sold'],
+    ] as const) {
+      const given = query.get(name);
+      const input = inputs[field];
+      if (given !== null && input) input.value = given.slice(0, 24);
+    }
+    show(false);
+
+    form.addEventListener('input', () => {
+      show(true);
+      history.replaceState(null, '', resultUrl());
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      show(true);
+    });
+
+    element('calcCopy')?.addEventListener('click', async () => {
+      const copied = element('calcCopied');
+      const url = resultUrl();
+      history.replaceState(null, '', url);
+      try {
+        await navigator.clipboard.writeText(url);
+        if (copied) copied.textContent = 'Link copied.';
+      } catch {
+        if (copied) copied.textContent = 'Copy the address from the address bar.';
+      }
+    });
+
+    fetch('/api/price?currency=USD')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: unknown) => {
+        const { perSol, asOf } = (body ?? {}) as Record<string, unknown>;
+        if (typeof perSol !== 'number' || !(perSol > 0) || typeof asOf !== 'number') return;
+        priceNow = perSol;
+        when = `at today's price, ${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(asOf * 1000)}`;
+        element('calcSource')?.removeAttribute('hidden');
+        show(false);
+      })
+      .catch(() => {});
+  }
+</script>

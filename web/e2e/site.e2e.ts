@@ -26,7 +26,7 @@ const GUIDES = [
   'solana-rent-deposit',
   'solana-time-lock-risks',
 ];
-const PAGES = ['/', '/lock', '/my-locks', '/faq', '/about', '/custodian', '/terms', '/privacy', '/affiliates', '/learn', ...GUIDES.map((slug) => `/learn/${slug}`)];
+const PAGES = ['/', '/lock', '/my-locks', '/faq', '/about', '/custodian', '/terms', '/privacy', '/affiliates', '/solana-calculator', '/learn', ...GUIDES.map((slug) => `/learn/${slug}`)];
 /** Legal texts need their own wording, so the house style rules skip them. */
 const LEGAL_PAGES = new Set(['/terms', '/privacy']);
 

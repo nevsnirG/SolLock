@@ -3,6 +3,7 @@ title: "What HODL means, and why holding is harder than it sounds"
 searchTitle: "What does HODL mean? Diamond hands and paper hands"
 description: "Where the word HODL comes from, what diamond hands and paper hands mean, what holding does and does not protect you from, and what holders do to keep it up."
 published: 2026-11-10
+updated: 2026-11-26
 order: 6
 section: start
 related: [stop-selling-crypto-in-a-dip, hold-solana-long-term, how-to-lock-solana]
@@ -32,7 +33,7 @@ The last one belongs on the list as much as the first.
 
 Holding takes away one risk: your own timing. Someone who does not sell cannot sell in a panic at the bottom, or buy back higher a week later.
 
-It takes away no other risk. If a coin falls and stays down, the holder falls with it. Many coins that people once held with conviction are worth nothing today, and diamond hands on one of those meant losing all of it. Nobody knows what any coin, Solana included, is worth next year or in ten years.
+It takes away no other risk. If a coin falls and stays down, the holder falls with it. Many coins that people once held with conviction are worth nothing today, and diamond hands on one of those meant losing all of it. Nobody knows what any coin, Solana included, is worth next year or in ten years. What holding did in the past, for one coin, is in the [Solana calculator](/solana-calculator): pick a day and see, the losing days included.
 
 So HODL is a way of behaving, not a promise. It suits money you have already decided you can leave alone, whatever happens to it.
 

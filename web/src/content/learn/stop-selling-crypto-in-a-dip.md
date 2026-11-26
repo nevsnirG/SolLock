@@ -3,7 +3,7 @@ title: "How to stop yourself from selling crypto in a dip"
 searchTitle: "How to stop yourself from selling crypto in a dip"
 description: "Why people sell at the worst moment, what a commitment device is, and how a Solana time lock takes the sell button away until a date you chose while calm."
 published: 2026-11-09
-updated: 2026-11-10
+updated: 2026-11-26
 order: 5
 section: start
 related: [hold-solana-long-term, how-to-lock-solana, solana-time-lock-risks]
@@ -32,7 +32,7 @@ Only the last one takes the decision out of human hands altogether. [How to lock
 
 ## What a lock does not do
 
-A lock stops a sale. It does not stop a fall. Locked Solana keeps following the price, which can go down as well as up, and on the date it is worth whatever the market says that day. If you are locking because you expect the price to rise, know that nobody can promise that, and that the lock would hold just the same if it falls.
+A lock stops a sale. It does not stop a fall. Locked Solana keeps following the price, which can go down as well as up, and on the date it is worth whatever the market says that day. If you are locking because you expect the price to rise, know that nobody can promise that, and that the lock would hold just the same if it falls. The [Solana calculator](/solana-calculator) shows how differently past buying days turned out, and what selling on a given day gave.
 
 A lock also stops the sale you would have been right to make. There is no emergency exit for a lost job, a medical bill or simply a changed mind. Treat the date as a withdrawal ban, and lock only Solana you could do without for the whole time, in a bad year as much as a good one.
 
