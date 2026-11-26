@@ -303,6 +303,24 @@ test.describe('the home page example', () => {
   });
 });
 
+test.describe('the seasonal promo', () => {
+  for (const path of ['/', '/learn']) {
+    test(`on ${path} links to the Christmas guide in season, and goes away on its end day without a new build`, async ({ page, request }) => {
+      // A build made after the season leaves it out altogether.
+      test.skip(!(await (await request.get(path)).text()).includes('class="promo'), 'This build carries no promo.');
+      await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'));
+      await page.goto(path);
+      const link = page.getByRole('complementary', { name: 'In season' }).getByRole('link', { name: 'Give Solana for Christmas', exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', '/learn/crypto-christmas-gift');
+
+      await page.clock.setFixedTime(new Date('2026-12-26T00:00:00Z'));
+      await page.goto(path);
+      await expect(page.getByRole('link', { name: 'Give Solana for Christmas', exact: true })).toBeHidden();
+    });
+  }
+});
+
 test.describe('the form on the home page', () => {
   test('shows the opening date and the fee as they are chosen, and takes the amount and the years to the lock page', async ({ page }) => {
     await page.goto('/');

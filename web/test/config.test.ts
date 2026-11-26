@@ -1,7 +1,7 @@
 import { CUSTODIAN_ADDRESS } from '@sollock/core';
 import { isOffCurveAddress } from '@solana/kit';
 import { describe, expect, it } from 'vitest';
-import { clusterFrom, explorerAddressUrl, feeAddressFor, liveOffer } from '../src/config.ts';
+import { clusterFrom, explorerAddressUrl, feeAddressFor, isLive, liveOffer, PROMOS, type Promo, promoToBuild } from '../src/config.ts';
 
 describe('site config', () => {
   it('builds for devnet unless told otherwise, and refuses unknown clusters', () => {
@@ -24,6 +24,30 @@ describe('site config', () => {
     expect(liveOffer(exchange, new Date('2027-01-01T00:00:00Z'))).toBeNull();
     expect(liveOffer({ ...exchange, offer: { text: 'For now' } }, new Date('2040-01-01'))).toBe('For now');
     expect(liveOffer({ name: 'Y', url: 'https://y.example' }, new Date())).toBeNull();
+  });
+
+  it('shows a seasonal promo from its first day until the day it stops, in UTC', () => {
+    const promo: Promo = { href: '/learn/x', label: 'X', text: 'About x.', startsOn: '2026-11-20', endsOn: '2026-12-26' };
+    expect(isLive(promo, new Date('2026-11-19T23:59:59Z'))).toBe(false);
+    expect(isLive(promo, new Date('2026-11-20T00:00:00Z'))).toBe(true);
+    expect(isLive(promo, new Date('2026-12-25T23:59:59Z'))).toBe(true);
+    expect(isLive(promo, new Date('2026-12-26T00:00:00Z'))).toBe(false);
+  });
+
+  it('builds the live promo into the page, or the next one so the page can show it on its day, and never one that is over', () => {
+    const early: Promo = { href: '/a', label: 'A', text: 'A.', startsOn: '2026-11-20', endsOn: '2026-12-26' };
+    const later: Promo = { href: '/b', label: 'B', text: 'B.', startsOn: '2027-02-01', endsOn: '2027-02-15' };
+    expect(promoToBuild(new Date('2026-12-01'), [later, early])).toBe(early);
+    expect(promoToBuild(new Date('2026-11-01'), [later, early])).toBe(early);
+    expect(promoToBuild(new Date('2027-01-10'), [later, early])).toBe(later);
+    expect(promoToBuild(new Date('2027-03-01'), [later, early])).toBeNull();
+  });
+
+  it('points every promo at a page on this site, with dates that make sense', () => {
+    for (const promo of PROMOS) {
+      expect(promo.href).toMatch(/^\/[a-z0-9/-]+$/);
+      expect(Date.parse(promo.startsOn)).toBeLessThan(Date.parse(promo.endsOn));
+    }
   });
 
   it('links devnet addresses to the devnet explorer', () => {

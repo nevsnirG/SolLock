@@ -826,6 +826,52 @@ details.buy-card[open] > summary::after {
   line-height: 1.5;
   text-wrap: pretty;
 }
+/* A seasonal pointer to one guide (SeasonalPromo.astro). */
+.promo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 760px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--brass-soft);
+  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.promo-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--sun-ink);
+}
+.promo-ico svg {
+  width: 18px;
+  height: 18px;
+}
+.promo p {
+  margin: 0;
+}
+.promo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.promo a svg {
+  width: 16px;
+  height: 16px;
+  transition: translate 0.2s var(--ease-out);
+}
+.promo a:hover svg {
+  translate: 2px 0;
+}
 .faq {
   margin-top: 24px;
   border-top: 1px solid var(--rule);
@@ -1924,6 +1970,9 @@ details.more[open] > summary {
 /* The guides under /learn, in sections. The numbers run on from one section to the next. */
 .guide-sections {
   counter-reset: guide;
+}
+.promo-learn {
+  margin-top: 32px;
 }
 .guide-sections > section {
   margin-top: 56px;

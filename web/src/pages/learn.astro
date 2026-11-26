@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import SeasonalPromo from '../components/SeasonalPromo.astro';
 import Base from '../layouts/Base.astro';
 import { bySection } from '../lib/guideSections.ts';
 import { breadcrumbs } from '../lib/structured.ts';
@@ -19,6 +20,7 @@ const Count = count.charAt(0).toUpperCase() + count.slice(1);
 >
   <h1 class="section-title">Solana and time locks, explained</h1>
   <p class="lede">{Count} short guides, in plain words: what Solana is, how to buy and hold it, what a lock can do, what it cannot, and how to check one yourself instead of taking our word for it.</p>
+  <SeasonalPromo class="promo-learn" />
   <div class="guide-sections">
     {
       sections.map(({ section, guides }) => (

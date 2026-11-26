@@ -42,6 +42,41 @@ export function liveOffer(exchange: Exchange, today: Date): string | null {
   return offer.endsOn !== undefined && today.getTime() >= Date.parse(offer.endsOn) ? null : offer.text;
 }
 
+export interface Promo {
+  /** A guide or page on this site. */
+  href: string;
+  /** The link's own words, saying where it goes. */
+  label: string;
+  text: string;
+  /** Days in UTC: the first day it shows, and the first day it no longer does. */
+  startsOn: string;
+  endsOn: string;
+}
+
+/**
+ * A seasonal pointer to one guide, under the home page's hero and at the top of the learn page. At most one shows at a time:
+ * the first that is live. The pages are static, so the build leaves out a promo that is over, and a script in the page
+ * hides it on its end day without a new build (see SeasonalPromo.astro).
+ */
+export const PROMOS: readonly Promo[] = [
+  {
+    href: '/learn/crypto-christmas-gift',
+    label: 'Give Solana for Christmas',
+    text: 'A gift that belongs to them from the start and opens on a date you choose. What to prepare, and what to put under the tree.',
+    startsOn: '2026-11-20',
+    endsOn: '2026-12-26',
+  },
+];
+
+export const isLive = (promo: Promo, today: Date): boolean =>
+  today.getTime() >= Date.parse(promo.startsOn) && today.getTime() < Date.parse(promo.endsOn);
+
+/** The promo the page carries when built on `today`: one that is live, or else the next one to start. Over ones are left out. */
+export const promoToBuild = (today: Date, promos: readonly Promo[] = PROMOS): Promo | null =>
+  promos.find((promo) => isLive(promo, today)) ??
+  promos.filter((promo) => today.getTime() < Date.parse(promo.startsOn)).sort((a, b) => a.startsOn.localeCompare(b.startsOn))[0] ??
+  null;
+
 export const AFFILIATE_NOTE = 'These are affiliate links: we may earn a commission if you sign up through one.';
 export const OFFERS_NOTE = "The offers are the exchanges' own, with their conditions, and can differ by country.";
 

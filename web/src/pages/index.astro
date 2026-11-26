@@ -18,6 +18,7 @@ import Waypoints from '@lucide/astro/icons/waypoints';
 import { CUSTODIAN_ADDRESS, feeRule, formatSol, LAMPORTS_PER_SOL, lockFee } from '@sollock/core';
 import { getCollection } from 'astro:content';
 import { REPOSITORY_URL, SALE_PRICE_2020_USD, SITE_DESCRIPTION } from '../config.ts';
+import SeasonalPromo from '../components/SeasonalPromo.astro';
 import Base from '../layouts/Base.astro';
 import { webApplication } from '../lib/structured.ts';
 import { YEAR_PRESETS } from '../lib/unlockDate.ts';
@@ -146,6 +147,10 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
       </ul>
     </div>
   </section>
+
+  <div class="wrap">
+    <SeasonalPromo class="promo-home" />
+  </div>
 
   <section class="band" aria-labelledby="whyTitle">
     <div class="wrap">

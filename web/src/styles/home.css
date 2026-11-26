@@ -1138,3 +1138,8 @@ html:not(.js) .needs-js {
     border-radius: 24px;
   }
 }
+
+/* Under the hero, a step clear of it. The band below keeps its own space. */
+.promo-home {
+  margin-top: clamp(28px, 4vw, 44px);
+}

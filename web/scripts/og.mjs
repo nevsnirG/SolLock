@@ -28,7 +28,26 @@ function mark(size) {
   return { type: 'img', props: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, width: size, height: size } };
 }
 
-function card({ kicker, title, sub, titleSize = 76 }) {
+/** A wrapped present in the sun colour, drawn from boxes, for the Christmas guide's card. */
+function present() {
+  const box = (style) => h('div', { position: 'absolute', ...style });
+  return h(
+    'div',
+    { position: 'absolute', right: 84, top: 150, width: 236, height: 236 },
+    box({ left: 18, top: 84, width: 200, height: 152, borderRadius: 14, background: 'rgba(247, 168, 35, 0.16)', border: `3px solid ${SUN}` }),
+    box({ left: 0, top: 30, width: 236, height: 52, borderRadius: 12, background: 'rgba(247, 168, 35, 0.22)', border: `3px solid ${SUN}` }),
+    box({ left: 103, top: 30, width: 30, height: 206, background: SUN }),
+    box({ left: 68, top: 0, width: 46, height: 38, borderRadius: 23, border: `8px solid ${SUN}` }),
+    box({ left: 122, top: 0, width: 46, height: 38, borderRadius: 23, border: `8px solid ${SUN}` }),
+  );
+}
+
+/** Guides whose card says more than their heading: the kicker, a line under the heading, and a picture. */
+const GUIDE_CARDS = {
+  'crypto-christmas-gift': { kicker: 'A Christmas gift guide', sub: 'What to prepare, and what to put under the tree.', art: present(), titleMax: 760 },
+};
+
+function card({ kicker, title, sub, titleSize = 76, art, titleMax = 960 }) {
   return h(
     'div',
     {
@@ -38,6 +57,7 @@ function card({ kicker, title, sub, titleSize = 76 }) {
       background: BG,
       backgroundImage: 'radial-gradient(circle at 86% 118%, rgba(247, 168, 35, 0.42) 0%, rgba(11, 11, 10, 0) 54%)',
       padding: '60px 72px',
+      position: 'relative',
       flexDirection: 'column',
       justifyContent: 'space-between',
       fontFamily: 'Geist',
@@ -46,11 +66,12 @@ function card({ kicker, title, sub, titleSize = 76 }) {
     h('div', { alignItems: 'center', gap: 14 }, mark(52), h('div', { fontSize: 36, fontWeight: 600, letterSpacing: -1.2 }, 'SolLock')),
     h(
       'div',
-      { flexDirection: 'column', gap: 20, maxWidth: 960 },
+      { flexDirection: 'column', gap: 20, maxWidth: titleMax },
       h('div', { fontSize: 22, fontWeight: 500, color: SUN, letterSpacing: 0.2 }, kicker),
       h('div', { fontSize: titleSize, fontWeight: 600, lineHeight: 1.02, letterSpacing: (-3 * titleSize) / 76 }, title),
       sub ? h('div', { fontSize: 30, color: INK_2, lineHeight: 1.35 }, sub) : [],
     ),
+    art ?? [],
   );
 }
 
@@ -92,6 +113,7 @@ for (const file of readdirSync(guides).filter((name) => name.endsWith('.md'))) {
   const title = readFileSync(join(guides, file), 'utf8').match(/^title: "(.+)"$/m)?.[1];
   if (!title) throw new Error(`${file} has no title to put on its card.`);
   const titleSize = title.length <= 36 ? 76 : title.length <= 52 ? 68 : 60;
-  writeFileSync(join(out, 'learn', `${file.slice(0, -3)}.png`), await png(card({ kicker: 'Guide', title, titleSize })));
+  const slug = file.slice(0, -3);
+  writeFileSync(join(out, 'learn', `${slug}.png`), await png(card({ kicker: 'Guide', title, titleSize, ...GUIDE_CARDS[slug] })));
 }
 console.log(`og/learn: ${readdirSync(join(out, 'learn')).length} guides`);
