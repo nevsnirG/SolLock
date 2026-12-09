@@ -54,7 +54,7 @@ export function ConfirmStep(props: ConfirmStepProps) {
         <SafeguardChecks draft={draft} confirmations={confirmations} onChange={onConfirmations} disabled={busy} />
         <SignButton wallet={wallet} busy={busy} blocked={blockers.length > 0} />
         <div className="why-disabled" id="whyDisabled" aria-live="polite">
-          <SignHint wallet={wallet} phase={phase} blockers={blockers} />
+          <SignHint wallet={wallet} phase={phase} blocked={blockers.length > 0} problem={draft.problems[0]} />
         </div>
       </form>
     </>
@@ -143,7 +143,7 @@ function CostBreakdown({ draft, rent, price }: { draft: Draft; rent: Rent; price
       </table>
       {price && (
         <p className="help">
-          Values in {price.currency} {priceNote(price)}
+          Values in {price.currency} {priceNote(price)} Prices can go down.
         </p>
       )}
     </details>
@@ -255,10 +255,11 @@ function SignButton({ wallet, busy, blocked }: { wallet: SiteWallet; busy: boole
   );
 }
 
-function SignHint({ wallet, phase, blockers }: { wallet: SiteWallet; phase: SigningPhase; blockers: string[] }) {
+/** While boxes are unticked the button is simply off; only a problem with the lock itself is spelled out. */
+function SignHint({ wallet, phase, blocked, problem }: { wallet: SiteWallet; phase: SigningPhase; blocked: boolean; problem: string | undefined }) {
   if (wallet.signerProblem) return <p className="err">{wallet.signerProblem}</p>;
   if (phase.kind !== 'idle') return <SigningStatus phase={phase} walletName={wallet.displayName} />;
-  if (blockers.length > 0) return <>Still to do: {blockers.join(' ')}</>;
+  if (blocked) return problem ? <>{problem}</> : null;
   if (wallet.status === 'connected') return <>Your wallet shows the transaction once more before you approve it.</>;
   return <>Next: connect your wallet, then approve the lock in it.</>;
 }

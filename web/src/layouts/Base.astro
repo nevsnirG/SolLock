@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url';
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -52,8 +53,9 @@ const modifiedAt = modified ?? published;
     <meta name="description" content={description} />
     <!-- The header is ink in both themes, so the browser's own bar matches it. -->
     <meta name="theme-color" content="#12152e" />
-    <!-- The text font, fetched early so the first paint already has it. -->
+    <!-- The text font and the headline font, fetched early so the first paint already has them. -->
     <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />

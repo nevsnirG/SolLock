@@ -34,7 +34,7 @@ export function priceNote(price: Price, timeZone?: string): string {
   const time = new Intl.DateTimeFormat(DATE_LOCALE, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(
     price.asOf * 1000,
   );
-  return `at today's price (${price.source}, ${time}). Prices can go down.`;
+  return `at today's price (${price.source}, ${time}).`;
 }
 
 const STORAGE_KEY = 'sollock:currency';

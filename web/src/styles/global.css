@@ -1,5 +1,7 @@
 @import '@fontsource-variable/geist/index.css';
 @import '@fontsource-variable/geist-mono/index.css';
+/* The headline face, with all its axes: weight, optical size and the softness of its corners. */
+@import '@fontsource-variable/fraunces/full.css';
 
 /*
  * Arial, resized to Geist's measured width (3% wider) and to its ascent and descent (1.01 and 0.30 of the size,
@@ -11,6 +13,19 @@
   size-adjust: 103%;
   ascent-override: 98%;
   descent-override: 29%;
+  line-gap-override: 0%;
+}
+
+/*
+ * Georgia, resized to Fraunces's measured width (4% wider) and to its ascent and descent (0.98 and 0.25 of the size,
+ * each divided by that 1.04), holds the headings still until Fraunces arrives.
+ */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia');
+  size-adjust: 104%;
+  ascent-override: 94%;
+  descent-override: 24%;
   line-gap-override: 0%;
 }
 
@@ -73,7 +88,9 @@
   --radius-xs: 8px;
 
   --font-sans: 'Geist Variable', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: var(--font-sans);
+  /* Headings are set in Fraunces, a warm serif, with its corners softened; everything else stays in Geist. */
+  --font-display: 'Fraunces Variable', 'Fraunces Fallback', Georgia, 'Times New Roman', serif;
+  --display-axes: 'SOFT' 60, 'WONK' 0;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* The page: a 1200px column with a gutter that grows with the screen, under a 64px header. */
@@ -192,7 +209,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-variation-settings: var(--display-axes);
+  font-weight: 560;
   letter-spacing: -0.025em;
 }
 
@@ -296,7 +314,7 @@ body:has(main astro-island) .sky {
   gap: 9px;
   text-decoration: none;
   color: var(--ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 600;
   font-size: 21px;
   letter-spacing: -0.035em;
@@ -962,6 +980,7 @@ details.buy-card[open] > summary::after {
   list-style: none;
   padding: 20px 52px 20px 0;
   font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
   font-weight: 550;
   font-size: 18px;
   letter-spacing: -0.015em;
@@ -1267,6 +1286,7 @@ details.buy-card[open] > summary::after {
 }
 .wm-head b {
   font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
   font-size: 22px;
   letter-spacing: -0.02em;
 }
@@ -1672,6 +1692,13 @@ body[data-view='success'] .intro {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  margin-bottom: 18px;
+}
+.locks-bar + .locks {
+  margin-top: 0;
+}
+.locks-bar + .help {
+  margin: 0 0 14px;
 }
 .locks-bar p {
   margin: 0;
@@ -1719,7 +1746,7 @@ body[data-view='success'] .intro {
   color: var(--muted);
 }
 .lc-top .lc-amt {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(28px, 4vw, 34px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1962,7 +1989,7 @@ details.more[open] > summary {
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(36px, 6vw, 48px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -2190,7 +2217,7 @@ details.more[open] > summary {
   font-weight: 600;
 }
 .safeguards .type-lock input {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 600;
   font-size: 22px;
   letter-spacing: 0.18em;

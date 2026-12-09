@@ -11,7 +11,7 @@ related: [give-solana-as-a-gift, solana-gift-for-your-child, crypto-time-capsule
 
 Crypto sent to someone's phone on Christmas morning can be sold before lunch. A locked gift is different. It belongs to them from the moment you make it, and it opens on a date you choose: next Christmas, an 18th birthday, New Year's Day ten years from now. Until then nobody can touch it, the two of you included.
 
-This is the December version of the gift guide: what to prepare, how long it takes, and what to wrap. It does not say whether Solana is a good present. Its price moves both ways, and the gift may be worth less on the day it opens than on the day you give it.
+This is the December version of the gift guide: what to prepare, how long it takes, and what to wrap. It does not say whether Solana is a good present.
 
 ## What to get ready before Christmas
 

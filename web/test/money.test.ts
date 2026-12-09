@@ -14,7 +14,7 @@ describe('money values', () => {
   it("shows today's value with its source, time and a warning", () => {
     expect(fiatValue(2_000_000_000n, price)).toBe('≈ €169.14');
     expect(fiatValue(10_000_000n, { ...price, currency: 'USD' })).toBe('≈ $0.85');
-    expect(priceNote(price, 'Europe/Amsterdam')).toBe("at today's price (CoinGecko, 14:05). Prices can go down.");
+    expect(priceNote(price, 'Europe/Amsterdam')).toBe("at today's price (CoinGecko, 14:05).");
   });
 
   it('accepts only well-formed prices from the API', () => {

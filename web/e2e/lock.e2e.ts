@@ -178,7 +178,7 @@ test.describe('locking SOL', () => {
     await continueButton(page).click();
     const sign = page.getByRole('button', { name: 'Connect your wallet to sign' });
     await expect(sign).toBeDisabled();
-    await expect(page.getByText('Still to do: Tick every box above. Type LOCK in the box.')).toBeVisible();
+    await expect(page.getByText('Still to do')).toHaveCount(0);
 
     const boxes = await safeguards(page).getByRole('checkbox').all();
     expect(boxes).toHaveLength(3);
@@ -187,7 +187,6 @@ test.describe('locking SOL', () => {
     await boxes.at(-1)!.check();
     await page.getByLabel('Type LOCK to confirm').fill('LOK');
     await expect(sign).toBeDisabled();
-    await expect(page.getByText('Still to do: Type LOCK in the box.')).toBeVisible();
 
     await page.getByLabel('Type LOCK to confirm').fill('lock');
     await expect(sign).toBeEnabled();

@@ -135,10 +135,11 @@ html:has(.hero) {
 }
 .hero-stat {
   font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
   font-size: clamp(40px, 4.9vw, 68px);
   line-height: 1.05;
   letter-spacing: -0.03em;
-  font-weight: 600;
+  font-weight: 560;
   margin: 24px 0 0;
 }
 .hero-stat > span {

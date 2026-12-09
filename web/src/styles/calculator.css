@@ -91,6 +91,7 @@ html:not(.js) .calc {
 .calc-worth {
   margin: 6px 0 0;
   font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
   font-size: clamp(44px, 6.4vw, 68px);
   font-weight: 600;
   line-height: 1.05;
