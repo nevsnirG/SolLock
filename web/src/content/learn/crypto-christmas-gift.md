@@ -3,6 +3,7 @@ title: "Solana for Christmas: a gift that opens on a date"
 searchTitle: "Crypto as a Christmas gift: Solana (SOL) that opens later"
 description: "How to give Solana for Christmas so that it opens on a date you choose: what to prepare, how long it takes, what to put under the tree, and what to know first."
 published: 2026-11-10
+updated: 2026-12-09
 order: 17
 section: gifts
 related: [give-solana-as-a-gift, solana-gift-for-your-child, crypto-time-capsule]
@@ -40,7 +41,7 @@ The date cannot be changed afterwards, by anyone. The longer the lock, the more 
 
 A lock cannot be wrapped, so wrap its paperwork:
 
-- **A card** that says what it is, in your own words: how much, and the date it opens.
+- **A card** that says what it is. The success screen has one to print, with a picture, the amount, the date it opens and how to take it out. Add a few words of your own.
 - **The recovery note.** The success screen gives you one. It holds the lock's address, the date and the recipient's address, and explains how to withdraw with any Solana tool, in case this website is gone by then.
 - **The recovery phrase,** if you made the wallet for them, in a sealed envelope of its own. Those words are the gift. Treat the envelope like cash, and tell the recipient to keep it somewhere that will still be there on the date.
 

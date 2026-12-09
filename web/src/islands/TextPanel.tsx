@@ -19,7 +19,8 @@ function download(text: string, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
-function printPart(part: 'note' | 'receipt') {
+/** Prints one part of the page by itself: the stylesheet hides everything else while `data-print` names the part. */
+export function printPart(part: 'note' | 'receipt' | 'card') {
   document.body.dataset.print = part;
   const clear = () => {
     delete document.body.dataset.print;

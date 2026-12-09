@@ -158,6 +158,8 @@ test.describe('locking SOL', () => {
     await signWithTestWallet(page);
 
     await expect(page.getByText(/as a gift for 9WzD/)).toBeVisible();
+    await expect(page.locator('.print-card')).toContainText('A gift, confirmed on Solana devnet');
+    await expect(page.locator('.print-card')).toContainText('the wallet 9WzD');
     const lock = readLock(wallet.sent[0]!);
     expect(lock).toMatchObject({ staker: FRIEND, withdrawer: FRIEND, payer: wallet.address, signers: [wallet.address], lamports: 3n * SOL + LOCK_RENT });
   });
@@ -355,6 +357,26 @@ test.describe('after locking', () => {
 
     await page.getByRole('button', { name: 'Make another lock' }).click();
     await expect(heading(page, 'How much Solana do you want to lock?')).toBeVisible();
+  });
+
+  test('shows the lock as a card, which prints by itself with how to take the lock out', async ({ page, wallet }) => {
+    await lockTestSol(page);
+    const lock = readLock(wallet.sent[0]!);
+    const card = page.locator('.print-card');
+    await expect(card).toContainText('A test lock, confirmed on Solana devnet, a test network');
+    await expect(card).toContainText('0.01 SOL');
+    await expect(card).toContainText(lock.lockAddress);
+    await expect(card.locator('svg.scene-art')).toBeVisible();
+    await expect(card.getByText('Click Withdraw.')).toBeHidden();
+
+    await page.evaluate(() => {
+      window.print = () => document.body.setAttribute('data-printed', document.body.dataset.print ?? '');
+    });
+    await page.getByRole('button', { name: 'Print this card' }).click();
+    await expect(page.locator('body')).toHaveAttribute('data-printed', 'card');
+    await page.emulateMedia({ media: 'print' });
+    await expect(card.getByText('Click Withdraw.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'See it on My locks' })).toBeHidden();
   });
 
   test('leads on to My locks, where the new lock is listed', async ({ page, wallet }) => {

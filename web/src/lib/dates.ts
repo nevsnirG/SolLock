@@ -7,6 +7,9 @@ const longDayUtc = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month:
 
 const isMidnightUtc = (at: UnixSeconds) => at % DAY === 0n;
 
+/** The day a moment falls on, in UTC: "2 Nov 2026". */
+export const utcDayLabel = (at: UnixSeconds): string => dayUtc.format(Number(at) * 1000);
+
 export function unlockLabel(at: UnixSeconds): string {
   return isMidnightUtc(at) ? dayUtc.format(Number(at) * 1000) : formatUtc(at);
 }

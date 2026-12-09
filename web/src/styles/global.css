@@ -1308,30 +1308,77 @@ body[data-view='success'] .intro {
   margin: 0 auto;
   padding-top: 36px;
 }
-.done-head {
+/* A finished lock gets a card to keep: the picture, the date, the amount and where it is. The same card prints. */
+.keep-card {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 30px 60px -36px var(--shadow);
   text-align: center;
-  margin: 0 0 28px;
+  animation: keep-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.done-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
+.keep-art astro-slot {
+  display: block;
+}
+.keep-art .scene-art {
+  aspect-ratio: 16 / 7;
+}
+/* The sun comes up as the card arrives: out of the padlock, or behind the present. */
+.keep-card .scene-sun {
+  --rise: 36px;
+  animation: keep-sun 1500ms cubic-bezier(0.2, 0.7, 0.2, 1) 250ms both;
+}
+.keep-card path.scene-sun {
+  --rise: 3.4px;
+}
+.keep-card .scene-halo {
+  animation: keep-halo 1700ms ease-out 250ms both;
+}
+@keyframes keep-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes keep-sun {
+  from {
+    translate: 0 var(--rise);
+  }
+}
+@keyframes keep-halo {
+  from {
+    opacity: 0;
+  }
+}
+.keep-body {
+  padding: 26px clamp(22px, 4vw, 36px) clamp(22px, 4vw, 32px);
+}
+.keep-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 5px 14px 5px 10px;
+  border-radius: 999px;
   background: var(--seal-soft);
   color: var(--seal);
-  margin-bottom: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
 }
-.done-mark svg {
-  width: 32px;
-  height: 32px;
+.keep-seal svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.6;
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.done-head h1 {
+.keep-card h1 {
   font-size: clamp(32px, 5vw, 48px);
   letter-spacing: -0.035em;
   line-height: 1.05;
@@ -1339,9 +1386,58 @@ body[data-view='success'] .intro {
   text-wrap: balance;
   outline: none;
 }
-.done-head p {
-  margin: 14px auto 0;
-  max-width: 48ch;
+.keep-amount {
+  margin: 12px 0 0;
+  font-size: clamp(20px, 2.6vw, 24px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.keep-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin: 26px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  font-size: 14.5px;
+}
+.keep-facts .wide {
+  grid-column: 1 / -1;
+}
+.keep-facts dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.keep-facts dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.keep-owner {
+  white-space: nowrap;
+}
+.keep-foot {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+/* How to take it out goes on paper only: on the screen the recovery note below says it. */
+.keep-how {
+  display: none;
+}
+.keep-print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.done-lede {
+  margin: 28px 0;
   color: var(--ink-2);
   font-size: 17px;
   text-wrap: pretty;
@@ -1410,6 +1506,13 @@ body[data-view='success'] .intro {
   .done-screen {
     padding-top: 20px;
   }
+  .keep-art .scene-art {
+    aspect-ratio: 2;
+  }
+  .keep-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
   .facts {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
@@ -1424,8 +1527,49 @@ body[data-view='success'] .intro {
     background: #fff;
     color: #000;
   }
+  body[data-print] > :not(main) {
+    display: none;
+  }
   body[data-print] * {
     visibility: hidden;
+  }
+  /* The card prints as it looks on a light page, alone at the top of the sheet, with how to take the lock out. */
+  body[data-print='card'] .print-card,
+  body[data-print='card'] .print-card * {
+    visibility: visible;
+  }
+  body[data-print='card'] main,
+  body[data-print='card'] .done-screen {
+    padding: 0;
+  }
+  body[data-print='card'] .done-screen > :not(.print-card) {
+    display: none;
+  }
+  body[data-print='card'] .print-card {
+    color-scheme: light;
+    width: 150mm;
+    max-width: 100%;
+    margin: 0 auto;
+    box-shadow: none;
+    border: 1px solid var(--rule-strong);
+    animation: none;
+    print-color-adjust: exact;
+    break-inside: avoid;
+  }
+  body[data-print='card'] .keep-how {
+    display: block;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    text-align: left;
+    font-size: 10.5pt;
+  }
+  body[data-print='card'] .keep-how p {
+    margin: 0;
+  }
+  body[data-print='card'] .keep-how ol {
+    margin: 4px 0 10px;
+    padding-left: 20px;
   }
   body[data-print='note'] .print-note,
   body[data-print='note'] .print-note *,

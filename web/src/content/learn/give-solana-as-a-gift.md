@@ -3,7 +3,7 @@ title: "How to give Solana as a gift that opens on a date"
 searchTitle: "How to give Solana (SOL) as a gift that opens on a date"
 description: "Lock Solana for a child, a friend or a couple, to open on a birthday, a graduation or a wedding. What the recipient needs, and why a gift is final."
 published: 2026-11-09
-updated: 2026-11-10
+updated: 2026-12-09
 order: 15
 section: gifts
 related: [solana-gift-for-your-child, crypto-christmas-gift, how-to-lock-solana]
@@ -47,6 +47,7 @@ Past ten years the page asks a fair question: wallet apps will change, so who wi
 
 ## What to hand over
 
+- **A card.** The success screen has one to print, with a picture, the amount, the date it opens and how to take it out.
 - **The recovery note.** The success screen gives you one. It holds the lock's address, the date, the amount and the recipient's address, and explains how to withdraw with any Solana tool, in case this website is ever gone. Give it to the recipient, or to whoever keeps the recovery phrase, and keep a copy.
 - **A pointer to [My locks](/my-locks).** When the recipient connects their wallet there, the lock shows up by itself, with the date and a Withdraw button once it has passed. [How to withdraw after the lockup ends](/learn/withdraw-solana-stake-account-after-lockup) has the details.
 

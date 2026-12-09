@@ -1,7 +1,7 @@
 import type { Address, Signature } from '@solana/kit';
-import { CUSTODIAN_ADDRESS, DAY, formatSol, isPlainLock, type LockView, type UnixSeconds } from '@sollock/core';
+import { CUSTODIAN_ADDRESS, formatSol, isPlainLock, type LockView, type UnixSeconds } from '@sollock/core';
 import type { Cluster } from '../config.ts';
-import { unlockLabel, unlockLabelLong } from './dates.ts';
+import { unlockLabel, unlockLabelLong, utcDayLabel as dayUtc } from './dates.ts';
 import type { LockResult } from './lockFlow.ts';
 
 export type LockedFacts = LockResult & { cluster: Cluster };
@@ -56,8 +56,6 @@ export function noteFactsFromView(
     cluster: ctx.cluster,
   };
 }
-
-const dayUtc = (at: UnixSeconds) => unlockLabel(at - (at % DAY));
 
 export function recoveryNote(note: NoteFacts, siteUrl: string): string {
   const host = siteUrl.replace(/^https?:\/\//, '');

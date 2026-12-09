@@ -156,8 +156,8 @@ const STARS: Record<SceneName, readonly (readonly [number, number, number, numbe
         </defs>
         <rect width="320" height="160" fill={url('sky')} />
         {STARS.gift.map(([x, y, r, o]) => <circle cx={x} cy={y} r={r} fill={C.cream} opacity={o} />)}
-        <circle cx="160" cy="126" r="104" fill={url('halo')} />
-        <circle cx="160" cy="126" r="54" fill={C.cream} />
+        <circle class="scene-halo" cx="160" cy="126" r="104" fill={url('halo')} />
+        <circle class="scene-sun" cx="160" cy="126" r="54" fill={C.cream} />
         <path d={`${sparkle(84, 62, 8)}${sparkle(244, 48, 6)}${sparkle(262, 100, 4.5)}${sparkle(58, 108, 4)}`} fill={C.cream} />
         <path d="M0 150C56 130 108 140 160 148C216 157 270 134 320 144V200H0Z" fill={C.iris} />
         {/* The present, with the sun coming up right behind it. */}
@@ -250,11 +250,11 @@ const STARS: Record<SceneName, readonly (readonly [number, number, number, numbe
         </defs>
         <rect width="320" height="160" fill={url('sky')} />
         {STARS.lock.map(([x, y, r, o]) => <circle cx={x} cy={y} r={r} fill={C.cream} opacity={o} />)}
-        <circle cx="160" cy="100" r="92" fill={url('halo')} />
+        <circle class="scene-halo" cx="160" cy="100" r="92" fill={url('halo')} />
         <path d="M0 150C54 134 110 144 160 148C212 152 268 136 320 146V200H0Z" fill={C.iris} />
         {/* The site's own mark, as large as a house: a padlock with the sun rising in its shackle. */}
         <g transform="translate(89.6 40) scale(4.4)">
-          <path d={MARK.sun} fill={C.sun} />
+          <path class="scene-sun" d={MARK.sun} fill={C.sun} />
           <path d={MARK.shackle} fill="none" stroke={C.cream} stroke-width={MARK.shackleWidth} />
           <rect x={MARK.body.x} y={MARK.body.y} width={MARK.body.width} height={MARK.body.height} rx={MARK.body.rx} fill={C.cream} />
         </g>

@@ -1,5 +1,5 @@
 import { accountExists, nowSeconds } from '@sollock/core';
-import { type RefObject, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { FEE_ADDRESS } from '../config.ts';
 import { type Confirmations, NO_CONFIRMATIONS, signBlockers, termsKey } from '../lib/confirm.ts';
 import { type Draft, type DraftInput, draftLock, EMPTY_INPUT, withNetworkGiftProblem } from '../lib/draft.ts';
@@ -17,15 +17,21 @@ import { Success } from './Success.tsx';
 import { type SiteWallet, useSiteWallet, WalletChrome, WalletProvider } from './wallet.tsx';
 import { WhoStep } from './WhoStep.tsx';
 
-export default function LockBuilderIsland() {
+/** The pictures for the card of a finished lock, drawn by the page that holds this island: `giftArt` when the lock is a gift. */
+interface CardArt {
+  art?: ReactNode;
+  giftArt?: ReactNode;
+}
+
+export default function LockBuilderIsland(cardArt: CardArt) {
   return (
     <WalletProvider>
-      <LockBuilder />
+      <LockBuilder {...cardArt} />
     </WalletProvider>
   );
 }
 
-function LockBuilder() {
+function LockBuilder({ art, giftArt }: CardArt) {
   const builder = useLockBuilder();
   const { wallet, balance, signing, input, draft, step, goToStep, flowRef } = builder;
   const busy = isBusy(signing.phase);
@@ -35,7 +41,7 @@ function LockBuilder() {
     <>
       <WalletChrome wallet={wallet} balance={balance} pickerOpen={builder.pickerOpen} onPickerOpen={builder.setPickerOpen} />
       {signing.result ? (
-        <Success result={signing.result} price={builder.price} onAnother={builder.startAnotherLock} />
+        <Success result={signing.result} price={builder.price} art={signing.result.plan.gift ? giftArt : art} onAnother={builder.startAnotherLock} />
       ) : (
         <div className="flow" ref={flowRef}>
           <StepProgress steps={stepsFor(input.wantsTestLock)} current={step} onGo={goToStep} disabled={busy} />
