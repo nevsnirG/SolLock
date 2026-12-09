@@ -366,7 +366,7 @@ test.describe('the header on a phone', () => {
 
     await menu.getByRole('link', { name: 'How it works' }).click();
     await expect(menu).toBeHidden();
-    await expect(page.getByRole('heading', { name: 'Three steps, one signature' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'How it works', exact: true })).toBeInViewport();
   });
 });
 
