@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Scene from '../components/Scene.astro';
 import SeasonalPromo from '../components/SeasonalPromo.astro';
 import Base from '../layouts/Base.astro';
 import { bySection } from '../lib/guideSections.ts';
@@ -23,8 +24,13 @@ const Count = count.charAt(0).toUpperCase() + count.slice(1);
     {
       sections.map(({ section, guides }) => (
         <section aria-labelledby={`section-${section.id}`}>
-          <h2 id={`section-${section.id}`}>{section.title}</h2>
-          <p class="guide-section-intro">{section.intro}</p>
+          <div class="guide-section-head">
+            <Scene scene={section.scene} />
+            <div>
+              <h2 id={`section-${section.id}`}>{section.title}</h2>
+              <p class="guide-section-intro">{section.intro}</p>
+            </div>
+          </div>
           <ol class="guides">
             {guides.map((guide) => (
               <li>

@@ -1,6 +1,6 @@
 import type { Address, Signature } from '@solana/kit';
 import { fetchReadContext, findLocksWithdrawableBy, findSeededLocks, formatSol, type UnlockAction } from '@sollock/core';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { explorerTxUrl } from '../config.ts';
 import { plural } from '../lib/duration.ts';
 import { type LockRow, mergeLocks } from '../lib/myLocks.ts';
@@ -13,17 +13,18 @@ import { LockLookup } from './LockLookup.tsx';
 import { ExternalLink } from './shared.tsx';
 import { type SiteWallet, useSiteWallet, WalletChrome, WalletProvider } from './wallet.tsx';
 
-export default function MyLocksIsland() {
+/** `art` is the picture for the page while it has no locks to list, drawn by the page that holds this island. */
+export default function MyLocksIsland({ art }: { art?: ReactNode }) {
   return (
     <WalletProvider>
-      <MyLocks />
+      <MyLocks art={art} />
     </WalletProvider>
   );
 }
 
 const CLOCK_TICK_MS = 15_000;
 
-function MyLocks() {
+function MyLocks({ art }: { art?: ReactNode }) {
   const wallet = useSiteWallet();
   const { balance, refresh: refreshBalance } = useBalance(wallet.address);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -53,7 +54,7 @@ function MyLocks() {
           {done.message} <ExternalLink href={explorerTxUrl(done.signature)}>See the transaction</ExternalLink>
         </div>
       ))}
-      <LockListBody wallet={wallet} list={list} context={context} onConnect={() => setPickerOpen(true)} onReload={reload} />
+      <LockListBody wallet={wallet} list={list} context={context} art={art} onConnect={() => setPickerOpen(true)} onReload={reload} />
       {wallet.signerProblem && <p className="err">{wallet.signerProblem}</p>}
       <LockLookup context={context} />
     </div>
@@ -141,14 +142,16 @@ interface LockListBodyProps {
   wallet: SiteWallet;
   list: ListState;
   context: CardContext;
+  art?: ReactNode;
   onConnect: () => void;
   onReload: () => void;
 }
 
-function LockListBody({ wallet, list, context, onConnect, onReload }: LockListBodyProps) {
+function LockListBody({ wallet, list, context, art, onConnect, onReload }: LockListBodyProps) {
   if (wallet.status !== 'connected') {
     return (
       <div className="flow-card locks-empty">
+        {art}
         <h2 className="card-title">Connect your wallet</h2>
         <p>Use the wallet you locked with, or the wallet a lock was given to.</p>
         <button type="button" className="btn big cta" onClick={onConnect} disabled={wallet.status === 'connecting'}>
@@ -174,10 +177,10 @@ function LockListBody({ wallet, list, context, onConnect, onReload }: LockListBo
       </div>
     );
   }
-  return <LockList rows={list.rows} giftsChecked={list.giftsChecked} context={context} onRefresh={onReload} />;
+  return <LockList rows={list.rows} giftsChecked={list.giftsChecked} context={context} art={art} onRefresh={onReload} />;
 }
 
-function LockList({ rows, giftsChecked, context, onRefresh }: { rows: LockRow[]; giftsChecked: boolean; context: CardContext; onRefresh: () => void }) {
+function LockList({ rows, giftsChecked, context, art, onRefresh }: { rows: LockRow[]; giftsChecked: boolean; context: CardContext; art?: ReactNode; onRefresh: () => void }) {
   const yours = rows.filter((row) => row.withdrawableByYou);
   const given = rows.filter((row) => row.givenByYou);
   const cards = (list: LockRow[]) => (
@@ -198,6 +201,7 @@ function LockList({ rows, giftsChecked, context, onRefresh }: { rows: LockRow[];
       {!giftsChecked && <p className="help">Gifts to this wallet could not be checked just now. Refresh in a minute.</p>}
       {rows.length === 0 && (
         <div className="flow-card locks-empty">
+          {art}
           <h2 className="card-title">No locks yet</h2>
           <p>Locks you make with this wallet show up here, and so do locks someone gave to it.</p>
           <a className="btn big cta" href="/lock">

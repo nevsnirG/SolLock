@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
+import Scene from '../../components/Scene.astro';
 import Base from '../../layouts/Base.astro';
+import { sceneFor } from '../../lib/guideSections.ts';
 import { article, breadcrumbs } from '../../lib/structured.ts';
 
 export async function getStaticPaths() {
@@ -30,15 +32,20 @@ const structured = [article({ path, headline: title, description, image, publish
 
 <Base title={searchTitle} description={description} image={image} imageAlt={`${title}. A SolLock guide.`} type="article" published={published} modified={updated} structured={structured}>
   <article class="guide">
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="/">Home</a></li>
-        <li><a href="/learn">Learn</a></li>
-        <li aria-current="page">{title}</li>
-      </ol>
-    </nav>
-    <h1 class="section-title">{title}</h1>
-    <p class="guide-meta">{updated ? `Updated ${longDate(updated)}` : `Published ${longDate(published)}`} · By <a href="/about">SolLock</a></p>
+    <div class="guide-head">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="/learn">Learn</a></li>
+            <li aria-current="page">{title}</li>
+          </ol>
+        </nav>
+        <h1 class="section-title">{title}</h1>
+        <p class="guide-meta">{updated ? `Updated ${longDate(updated)}` : `Published ${longDate(published)}`} · By <a href="/about">SolLock</a></p>
+      </div>
+      <Scene scene={sceneFor(guide)} class="guide-art" />
+    </div>
     <div class="prose"><Content /></div>
     <aside class="guide-cta" aria-label="Try it">
       <p>A test lock is free, takes a minute, and opens again after about a day.</p>

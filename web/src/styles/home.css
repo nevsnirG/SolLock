@@ -5,13 +5,6 @@ html:has(.hero) {
 }
 
 /* The hero is ink in both themes: one dark field together with the header. */
-.hero,
-.cta-card {
-  /* The light around the rising sun: amber at the sun, then the rose and the violet of the sky, then the night. */
-  --dawn-glow:
-    color-mix(in srgb, var(--sun) 46%, transparent) 0%, color-mix(in srgb, var(--dawn-rose) 26%, transparent) 30%,
-    color-mix(in srgb, var(--dawn-violet) 20%, transparent) 54%, transparent 80%;
-}
 .hero {
   /* Where the sun comes up: under the form, on the line where the hills begin. */
   --sun-x: 78%;
@@ -85,7 +78,7 @@ html:has(.hero) {
   aspect-ratio: 1;
   border-radius: 50%;
   translate: -50% 0;
-  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--dawn-light), white 55%), var(--dawn-light) 42%, var(--sun) 88%);
+  background: var(--sun-disc);
   box-shadow: 0 0 80px 10px color-mix(in srgb, var(--sun) 45%, transparent);
 }
 .hero-in {
@@ -540,11 +533,6 @@ html:not(.js) .needs-js {
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--paper-2);
-}
-.reason-art {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
 }
 .benefit-text {
   padding: 22px 24px 28px;
@@ -1181,7 +1169,7 @@ html:not(.js) .needs-js {
     column-gap: 16px;
     padding: 16px;
   }
-  .reason-art {
+  .benefit .scene-art {
     aspect-ratio: 1;
     border-radius: 14px;
   }

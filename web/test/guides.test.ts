@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { CUSTODIAN_ADDRESS } from '@sollock/core';
 import { describe, expect, it } from 'vitest';
+import { GUIDE_SCENES } from '../src/lib/guideSections.ts';
+import { SCENES } from '../src/lib/scenes.ts';
 
 const dir = new URL('../src/content/learn/', import.meta.url);
 const guides = readdirSync(dir)
@@ -20,6 +22,12 @@ const runningText = (body: string) =>
     .replace(/\[[^\]]*\]\(\/learn\/[^)]*\)/g, '');
 
 describe('the guides', () => {
+  it('have a picture of their own only where the guide exists', () => {
+    const slugs = guides.map((g) => g.file.replace(/\.md$/, ''));
+    expect(Object.keys(GUIDE_SCENES).filter((slug) => !slugs.includes(slug))).toEqual([]);
+    expect(Object.values(GUIDE_SCENES).filter((scene) => !SCENES.includes(scene))).toEqual([]);
+  });
+
   it('are the twenty-two pages the site links to', () => {
     expect(guides.map((g) => g.file).sort()).toEqual([
       'buy-your-first-solana-and-keep-it.md',

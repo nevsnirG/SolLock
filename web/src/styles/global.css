@@ -45,6 +45,11 @@
   --dawn-rose: #e2708f;
   --dawn-peach: #ffb07a;
   --dawn-light: #ffe6ad;
+  /* The light around the rising sun: amber at the sun, then the rose and the violet of the sky, then the night. */
+  --dawn-glow:
+    color-mix(in srgb, var(--sun) 46%, transparent) 0%, color-mix(in srgb, var(--dawn-rose) 26%, transparent) 30%,
+    color-mix(in srgb, var(--dawn-violet) 20%, transparent) 54%, transparent 80%;
+  --sun-disc: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--dawn-light), white 55%), var(--dawn-light) 42%, var(--sun) 88%);
   /* A wash of that sky behind a picture of the interface. */
   --wash-1: light-dark(#e9e8fb, #2a2c66);
   --wash-2: light-dark(#fdeee0, #46305f);
@@ -207,6 +212,65 @@ h3 {
 .stage b {
   color: var(--sun);
   font-weight: 600;
+}
+
+/* A drawn picture (components/Scene.astro). Where it stands decides its shape; what does not fit is cut off around its middle. */
+.scene-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+/* Under the header of every page but the home page: a strip of the hero's sky, with hills running down to the page. */
+.sky {
+  position: relative;
+  height: clamp(56px, 7vw, 100px);
+}
+.sky-in {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: clip;
+  color-scheme: dark;
+  background: var(--bg);
+}
+.sky-in::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(46% 190% at 78% 62%, var(--dawn-glow));
+}
+.sky svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.sky-in path:nth-child(1) {
+  fill: color-mix(in srgb, var(--dawn-violet) 34%, var(--bg));
+}
+.sky-in path:nth-child(2) {
+  fill: color-mix(in srgb, var(--dawn-violet) 20%, var(--bg));
+}
+.sky-sun {
+  position: absolute;
+  left: 78%;
+  top: 14%;
+  width: clamp(36px, 4.6vw, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 0;
+  background: var(--sun-disc);
+  box-shadow: 0 0 48px 6px color-mix(in srgb, var(--sun) 45%, transparent);
+}
+/* On the lock page and My locks the tool comes first, so the strip is lower there. */
+body:has(main astro-island) .sky {
+  height: clamp(40px, 4vw, 56px);
+}
+/* The nearest hill is the page, in the page's own colour, so it sits outside the dark strip. */
+.sky-edge path {
+  fill: var(--bg);
 }
 
 /* The header is an ink bar on every page, in both themes. */
@@ -1401,6 +1465,15 @@ body[data-view='success'] .intro {
 .locks-empty {
   text-align: center;
 }
+/* The picture for a page without a list, handed to the island by the page. */
+.locks-empty astro-slot {
+  display: block;
+  width: min(100%, 240px);
+  margin: 0 auto 22px;
+}
+.locks-empty .scene-art {
+  border-radius: 16px;
+}
 /* What the page does, in words, under the tool. */
 .locks-how {
   margin-top: 56px;
@@ -2012,7 +2085,17 @@ details.more[open] > summary {
 .guide-sections > section {
   margin-top: 56px;
 }
-.guide-sections > section > h2 {
+/* Each part opens with its picture beside its name. */
+.guide-section-head {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.guide-section-head .scene-art {
+  border-radius: 16px;
+}
+.guide-sections h2 {
   font-size: clamp(24px, 2.6vw, 30px);
   letter-spacing: -0.025em;
   margin: 0;
@@ -2104,6 +2187,17 @@ details.more[open] > summary {
   color: var(--ink);
   text-decoration: underline;
 }
+/* A guide opens with its heading on the left and its picture on the right. */
+.guide-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  align-items: end;
+  gap: 0 56px;
+}
+.guide-art {
+  margin-bottom: 28px;
+  border-radius: var(--radius);
+}
 .guide .section-title {
   max-width: 24ch;
 }
@@ -2178,9 +2272,28 @@ details.more[open] > summary {
   background: var(--paper-2);
   border-color: var(--ink);
 }
+@media (max-width: 860px) {
+  /* The picture follows the heading, as a wide strip. */
+  .guide-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-art {
+    aspect-ratio: 2;
+  }
+}
 @media (max-width: 760px) {
   .guides,
   .related ul {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .guide-section-head {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .guide-section-head .scene-art {
+    aspect-ratio: 1;
+    border-radius: 14px;
   }
 }

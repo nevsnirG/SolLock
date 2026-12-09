@@ -1,4 +1,5 @@
 ---
+import Scene from '../components/Scene.astro';
 import MyLocks from '../islands/MyLocks.tsx';
 import Base from '../layouts/Base.astro';
 ---
@@ -12,6 +13,8 @@ import Base from '../layouts/Base.astro';
     <p>The locks you made and the ones given to you, read straight from the blockchain.</p>
   </section>
   <MyLocks client:only="react">
+    <!-- Shown while there is no list yet: before a wallet is connected, and for a wallet without locks. -->
+    <Scene slot="art" scene="key" />
     <div slot="fallback" class="locks-page">
       <div class="flow-card locks-empty"><p>Loading…</p></div>
       <noscript>

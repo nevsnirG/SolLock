@@ -88,6 +88,24 @@ const modifiedAt = modified ?? published;
       )
     }
     <Header />
+    {
+      // Under the header of every page but the home page, which has its own: a strip of the same sky, with the
+      // hills running down to the page. The last hill is the page itself, so it is drawn outside the dark strip.
+      !bleed && (
+        <div class="sky" aria-hidden="true">
+          <div class="sky-in">
+            <span class="sky-sun" />
+            <svg viewBox="0 0 1440 100" preserveAspectRatio="none" focusable="false">
+              <path d="M0 52C180 30 360 62 560 50C760 38 900 26 1120 44C1260 54 1360 36 1440 42V100H0Z" />
+              <path d="M0 70C200 52 420 82 660 68C880 56 1080 84 1440 62V100H0Z" />
+            </svg>
+          </div>
+          <svg class="sky-edge" viewBox="0 0 1440 100" preserveAspectRatio="none" focusable="false">
+            <path d="M0 88C260 72 520 96 800 84C1040 74 1240 94 1440 82V101H0Z" />
+          </svg>
+        </div>
+      )
+    }
     <main id="main" class={bleed ? undefined : 'wrap page'}>
       <slot />
     </main>

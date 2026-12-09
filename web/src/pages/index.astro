@@ -14,7 +14,7 @@ import Waypoints from '@lucide/astro/icons/waypoints';
 import { CUSTODIAN_ADDRESS, feeRule, formatSol, LAMPORTS_PER_SOL, lockFee } from '@sollock/core';
 import { getCollection } from 'astro:content';
 import { REPOSITORY_URL, SALE_PRICE_2020_USD, SITE_DESCRIPTION } from '../config.ts';
-import ReasonArt from '../components/ReasonArt.astro';
+import Scene from '../components/Scene.astro';
 import SeasonalPromo from '../components/SeasonalPromo.astro';
 import Base from '../layouts/Base.astro';
 import { webApplication } from '../lib/structured.ts';
@@ -169,28 +169,28 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
       </div>
       <ul class="benefits" data-reveal="group">
         <li class="benefit">
-          <ReasonArt scene="sea" />
+          <Scene scene="sea" />
           <div class="benefit-text">
             <h3>Ride out the dips</h3>
             <p>When the price drops, selling in a panic is tempting. With a lock, that choice is off the table until your date.</p>
           </div>
         </li>
         <li class="benefit">
-          <ReasonArt scene="night" />
+          <Scene scene="night" />
           <div class="benefit-text">
             <h3>Tune out the noise</h3>
             <p>Stop checking the price ten times a day. Your date is set, so the daily swings can wait.</p>
           </div>
         </li>
         <li class="benefit">
-          <ReasonArt scene="gift" />
+          <Scene scene="gift" />
           <div class="benefit-text">
             <h3>A gift that opens later</h3>
             <p>Lock Solana for a child or a friend, to open on an 18th birthday, a graduation or a wedding. From that day it's theirs.</p>
           </div>
         </li>
         <li class="benefit">
-          <ReasonArt scene="key" />
+          <Scene scene="key" />
           <div class="benefit-text">
             <h3>Yours the whole time</h3>
             <p>Your Solana sits in an account on the Solana network that only your wallet can withdraw from, on your date.</p>
