@@ -571,17 +571,17 @@ html:not(.js) .needs-js {
 .shot {
   display: grid;
   place-items: center;
-  min-height: 268px;
-  padding: 28px 24px;
+  min-height: 316px;
+  padding: 32px 24px;
   /* The screen sits in the sky's own light: violet where the night is, peach where the sun comes up. */
   background: linear-gradient(155deg, var(--wash-1) 20%, var(--wash-2));
   border-bottom: 1px solid var(--rule);
 }
 .mock {
-  width: min(100%, 252px);
-  border-radius: 16px;
+  width: min(100%, 286px);
+  border-radius: 18px;
   background: var(--paper);
-  padding: 16px;
+  padding: 18px;
   box-shadow:
     0 0 0 1px var(--rule),
     0 18px 36px -18px var(--shadow);
@@ -597,6 +597,79 @@ html:not(.js) .needs-js {
 .mock-label {
   font-size: 12px;
   color: var(--muted);
+}
+.mock-q {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+/* The amount field of the lock page, with its unit at the far end. */
+.mock .mock-field {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 12px 0 14px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--field-edge);
+}
+.mock-field b {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.mock-field span {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.mock .mock-label + .mock-chips {
+  margin-top: 6px;
+}
+/* A phone that stands on the bottom edge of the picture and runs on below it. */
+.shot.has-phone {
+  align-items: end;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.phone {
+  width: min(100%, 250px);
+  margin-bottom: -34px;
+  padding: 10px 10px 64px;
+  border-radius: 38px;
+  background: var(--paper-2);
+  box-shadow:
+    0 0 0 7px var(--sun-ink),
+    0 0 0 8px var(--rule-strong),
+    0 24px 44px -18px var(--shadow);
+}
+.phone .mock {
+  width: 100%;
+  border-radius: 20px;
+  padding: 14px;
+}
+.phone-site {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 4px auto 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 550;
+}
+.phone-site svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.25px;
+  color: var(--seal);
 }
 .mock-amount {
   font-size: 30px;
@@ -1026,43 +1099,92 @@ html:not(.js) .needs-js {
   margin: 0;
   max-width: none;
 }
-.guide-links {
+/* Three guides with their picture: where to start, how to lock, what can go wrong. */
+.featured {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 32px;
-}
-.guide-links a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+.featured li {
+  min-width: 0;
+}
+.feature {
+  display: block;
   height: 100%;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--rule-strong);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.35;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule);
+  color: inherit;
   text-decoration: none;
 }
-.guide-links li:nth-child(-n + 2) a {
+.feature .scene-art {
+  aspect-ratio: 16 / 9;
+}
+.feature-text {
+  padding: 22px 26px 28px;
+}
+.feature-part {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.feature h3 {
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.feature p:last-child {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+/* Every guide by name, under the part of the learn page it belongs to. */
+.guide-groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: clamp(40px, 5vw, 64px);
+  padding-top: clamp(28px, 3.5vw, 40px);
   border-top: 1px solid var(--rule-strong);
 }
-.guide-links svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--muted);
-  transition:
-    transform 0.2s var(--ease-out),
-    color 0.2s;
+.guide-groups h3 {
+  font-size: 15px;
+  letter-spacing: -0.005em;
+  margin: 0 0 12px;
 }
-.guide-links a:hover svg {
+.guide-groups h3 a {
   color: var(--ink);
-  transform: translate(2px, -2px);
+}
+.guide-groups ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.guide-groups a {
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.guide-groups a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.home-learn .more-link {
+  margin-top: 36px;
 }
 
 /* The last call: the hero's sunrise again, on a card. */
@@ -1125,12 +1247,27 @@ html:not(.js) .needs-js {
     position: static;
   }
 }
+@media (max-width: 1020px) {
+  .guide-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 860px) {
-  .steps {
+  .steps,
+  .featured {
     grid-template-columns: minmax(0, 1fr);
   }
   .shot {
     min-height: 0;
+  }
+  /* The picture stands beside the text, so three guides stay short. */
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+  }
+  .feature .scene-art {
+    aspect-ratio: auto;
+    height: 100%;
   }
   .hero {
     --ground: 130px;
@@ -1157,9 +1294,26 @@ html:not(.js) .needs-js {
     border-radius: 20px;
   }
   .benefits,
-  .guide-links,
+  .guide-groups,
   .proof {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .feature {
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 16px;
+    padding: 16px;
+  }
+  .feature .scene-art {
+    aspect-ratio: 1;
+    height: auto;
+    border-radius: 14px;
+  }
+  .feature-text {
+    padding: 2px 0 4px;
+  }
+  .feature h3 {
+    font-size: 18px;
   }
   /* On a phone the picture is a small square beside the text, so four reasons fit in two screens instead of four. */
   .benefit {
@@ -1179,9 +1333,6 @@ html:not(.js) .needs-js {
   .benefit h3 {
     margin: 0 0 6px;
     font-size: 18px;
-  }
-  .guide-links li:nth-child(2) a {
-    border-top: 0;
   }
   .record {
     padding-inline: 20px;

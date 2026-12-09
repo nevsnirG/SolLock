@@ -1108,12 +1108,30 @@ details.buy-card[open] > summary::after {
 
 /* The footer is an ink band on every page, like the header. */
 .foot {
+  position: relative;
   color-scheme: dark;
   background: var(--bg);
   color: var(--muted);
-  border-top: 1px solid var(--rule);
-  padding: 72px 0 28px;
+  margin-top: clamp(40px, 5vw, 72px);
+  padding: 56px 0 28px;
   font-size: 14.5px;
+}
+.foot-hills {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: clamp(40px, 5vw, 72px);
+  pointer-events: none;
+}
+.foot-hills path:nth-child(1) {
+  fill: color-mix(in srgb, var(--dawn-violet) 34%, var(--bg));
+}
+.foot-hills path:nth-child(2) {
+  fill: color-mix(in srgb, var(--dawn-violet) 18%, var(--bg));
+}
+.foot-hills path:nth-child(3) {
+  fill: var(--bg);
 }
 .foot-in {
   display: grid;
@@ -2272,6 +2290,26 @@ details.more[open] > summary {
 .guides a:hover h3 {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* A card that is a link answers the pointer: it rises a little, and settles again when pressed. */
+.guides a,
+.feature {
+  transition:
+    translate 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
+}
+@media (hover: hover) {
+  .guides a:hover,
+  .feature:hover {
+    translate: 0 -3px;
+    box-shadow:
+      0 0 0 1px var(--rule-strong),
+      0 24px 40px -26px var(--shadow);
+  }
+}
+.guides a:active,
+.feature:active {
+  translate: 0 0;
 }
 .guides h3 {
   font-size: 22px;

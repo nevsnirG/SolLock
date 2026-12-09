@@ -1,7 +1,6 @@
 ---
 import '../styles/home.css';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
-import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Blocks from '@lucide/astro/icons/blocks';
 import Check from '@lucide/astro/icons/check';
 import CodeXml from '@lucide/astro/icons/code-xml';
@@ -17,6 +16,7 @@ import { REPOSITORY_URL, SALE_PRICE_2020_USD, SITE_DESCRIPTION } from '../config
 import Scene from '../components/Scene.astro';
 import SeasonalPromo from '../components/SeasonalPromo.astro';
 import Base from '../layouts/Base.astro';
+import { bySection, sceneFor } from '../lib/guideSections.ts';
 import { webApplication } from '../lib/structured.ts';
 import { YEAR_PRESETS } from '../lib/unlockDate.ts';
 
@@ -24,6 +24,15 @@ const EXAMPLE_SPEND = 1000;
 /** What the example says until today's price arrives, and for anyone who reads the page without JavaScript. */
 const solBought = Math.floor(EXAMPLE_SPEND / SALE_PRICE_2020_USD);
 const guides = (await getCollection('learn')).sort((a, b) => a.data.order - b.data.order);
+const guideGroups = bySection(guides);
+/** The guides shown with a picture: where to start, how to lock, and what can go wrong. */
+const FEATURED = ['what-is-solana', 'how-to-lock-solana', 'solana-time-lock-risks'];
+const featured = FEATURED.map((id) => {
+  const guide = guides.find((candidate) => candidate.id === id);
+  if (!guide) throw new Error(`The home page features the guide "${id}", which does not exist.`);
+  const group = guideGroups.find((candidate) => candidate.section.id === guide.data.section);
+  return { guide, part: group?.section.title };
+});
 const usd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 
 /** The fee on a few round amounts, worked out by the same function the lock builder charges with. */
@@ -210,8 +219,9 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
         <li class="step">
           <div class="shot" aria-hidden="true">
             <div class="mock">
-              <p class="mock-label">Amount</p>
-              <p class="mock-amount">10 <span>SOL</span></p>
+              <p class="mock-q">How much Solana do you want to lock?</p>
+              <p class="mock-field"><b>10</b><span>SOL</span></p>
+              <p class="mock-label">Until</p>
               <p class="mock-chips"><span>1 year</span><span>10 years</span><span class="on">1 Jan 2032</span></p>
             </div>
           </div>
@@ -222,15 +232,19 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
           </div>
         </li>
         <li class="step">
-          <div class="shot" aria-hidden="true">
-            <div class="mock">
-              <p class="mock-head"><Wallet /> Your wallet <span>Approve?</span></p>
-              <ul class="mock-rows">
-                <li><Check /> Lock 10 SOL</li>
-                <li><Check /> Until 1 Jan 2032</li>
-                <li><Check /> Fee 0.025 SOL</li>
-              </ul>
-              <p class="mock-actions"><span>Reject</span><span class="on">Approve</span></p>
+          <div class="shot has-phone" aria-hidden="true">
+            {/* The approval happens in the wallet, so it is drawn on a phone: the site's address on top, the wallet's question under it. */}
+            <div class="phone">
+              <p class="phone-site"><LockKeyhole /> sollock.io</p>
+              <div class="mock">
+                <p class="mock-head"><Wallet /> Your wallet <span>Approve?</span></p>
+                <ul class="mock-rows">
+                  <li><Check /> Lock 10 SOL</li>
+                  <li><Check /> Until 1 Jan 2032</li>
+                  <li><Check /> Fee 0.025 SOL</li>
+                </ul>
+                <p class="mock-actions"><span>Reject</span><span class="on">Approve</span></p>
+              </div>
             </div>
           </div>
           <div class="step-body">
@@ -410,25 +424,47 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
     </div>
   </section>
 
-  <section class="band tinted split home-learn" aria-labelledby="learnTitle">
-    <div class="wrap split-in">
+  <section class="band tinted home-learn" aria-labelledby="learnTitle">
+    <div class="wrap">
       <div class="section-head">
         <h2 id="learnTitle">Learn how it works</h2>
         <p>Short guides in plain words, from the first lock to the day it opens.</p>
-        <a class="more-link" href="/learn">All guides <ArrowRight /></a>
       </div>
-      <ul class="guide-links">
+      <ul class="featured" data-reveal="group">
         {
-          guides.map((guide) => (
+          featured.map(({ guide, part }) => (
             <li>
-              <a href={`/learn/${guide.id}`}>
-                <span>{guide.data.title}</span>
-                <ArrowUpRight />
+              <a class="feature" href={`/learn/${guide.id}`}>
+                <Scene scene={sceneFor(guide)} />
+                <div class="feature-text">
+                  <p class="feature-part">{part}</p>
+                  <h3>{guide.data.title}</h3>
+                  <p>{guide.data.description}</p>
+                </div>
               </a>
             </li>
           ))
         }
       </ul>
+      <div class="guide-groups">
+        {
+          guideGroups.map(({ section, guides: inSection }) => (
+            <div>
+              <h3>
+                <a href={`/learn#section-${section.id}`}>{section.title}</a>
+              </h3>
+              <ul>
+                {inSection.map((guide) => (
+                  <li>
+                    <a href={`/learn/${guide.id}`}>{guide.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+      <a class="more-link" href="/learn">All {guides.length} guides <ArrowRight /></a>
     </div>
   </section>
 
