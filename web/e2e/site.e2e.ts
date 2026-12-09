@@ -249,7 +249,6 @@ test.describe('buying Solana first', () => {
     await expect(links).toContainText(['Bitvavo', 'Kraken']);
     for (const link of await links.all()) expect(await link.getAttribute('rel')).toContain('sponsored');
     await expect(page.getByText(/These are affiliate links: we may earn a commission if you sign up through one./)).toBeVisible();
-    await expect(page.getByText('Crypto prices can fall, and you can lose money.')).toBeVisible();
   });
 
   test("shows each exchange's sign-up offer, with a note that the conditions are theirs, until the offer ends", async ({ page }) => {

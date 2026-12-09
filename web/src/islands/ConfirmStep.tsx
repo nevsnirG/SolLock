@@ -143,7 +143,7 @@ function CostBreakdown({ draft, rent, price }: { draft: Draft; rent: Rent; price
       </table>
       {price && (
         <p className="help">
-          Values in {price.currency} {priceNote(price)} Prices can go down.
+          Values in {price.currency} {priceNote(price)}
         </p>
       )}
     </details>

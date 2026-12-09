@@ -168,7 +168,8 @@ function BuySolana({ open }: { open: boolean }) {
         })}
       </div>
       <p className="fine">
-        {AFFILIATE_NOTE} {anyOffer && `${OFFERS_NOTE} `}Crypto prices can fall, and you can lose money.
+        {AFFILIATE_NOTE}
+        {anyOffer && ` ${OFFERS_NOTE}`}
       </p>
     </details>
   );
