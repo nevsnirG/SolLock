@@ -1,0 +1,196 @@
+---
+// A small picture for each reason to lock, on the home page. All four are the same morning: the sky of the hero, and the sun
+// or the moon as the one light. They are drawn here, so they stay sharp at every size and need no image files.
+
+interface Props {
+  scene: 'sea' | 'night' | 'gift' | 'key';
+}
+const { scene } = Astro.props;
+
+/** The sky from the night down to the sunrise. Pictures keep these colours in both themes, like the hero. */
+const C = {
+  black: '#0d0f24',
+  night: '#12152e',
+  deep: '#1c2052',
+  indigo: '#2b2f7a',
+  iris: '#4b3fa6',
+  violet: '#6a5bd6',
+  orchid: '#9a5cb5',
+  rose: '#e2708f',
+  blush: '#f08fa6',
+  peach: '#ffb07a',
+  sun: '#f7a823',
+  glow: '#ffd98a',
+  cream: '#fff3d6',
+} as const;
+
+const id = (name: string) => `art-${scene}-${name}`;
+const url = (name: string) => `url(#${id(name)})`;
+
+/** A four-pointed sparkle around a point. */
+const sparkle = (x: number, y: number, r: number) => {
+  const s = r * 0.24;
+  return `M${x} ${y - r}L${x + s} ${y - s}L${x + r} ${y}L${x + s} ${y + s}L${x} ${y + r}L${x - s} ${y + s}L${x - r} ${y}L${x - s} ${y - s}Z`;
+};
+
+const STARS: Record<Props['scene'], readonly (readonly [number, number, number, number])[]> = {
+  sea: [[38, 26, 1.2, 0.7], [84, 44, 0.9, 0.5], [126, 20, 1.1, 0.6], [262, 30, 1, 0.5], [292, 58, 0.8, 0.4]],
+  night: [
+    [24, 22, 1.3, 0.9], [58, 54, 0.9, 0.6], [92, 28, 1.1, 0.8], [130, 60, 0.8, 0.5], [156, 22, 1.4, 0.9], [176, 74, 0.8, 0.5],
+    [254, 26, 1, 0.7], [284, 62, 1.2, 0.8], [300, 20, 0.8, 0.5], [40, 84, 0.8, 0.4], [112, 92, 0.7, 0.4], [268, 92, 0.8, 0.5],
+  ],
+  gift: [[40, 30, 1.1, 0.6], [286, 26, 1, 0.5], [112, 22, 0.8, 0.5]],
+  key: [[36, 34, 1.1, 0.6], [78, 18, 0.9, 0.5], [258, 24, 1.1, 0.6], [292, 52, 0.8, 0.5]],
+};
+---
+
+<svg class="reason-art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  {
+    scene === 'sea' && (
+      <>
+        <defs>
+          <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color={C.deep} />
+            <stop offset="0.48" stop-color={C.iris} />
+            <stop offset="0.8" stop-color={C.rose} />
+            <stop offset="1" stop-color={C.peach} />
+          </linearGradient>
+          <radialGradient id={id('halo')}>
+            <stop offset="0" stop-color={C.glow} stop-opacity="0.85" />
+            <stop offset="1" stop-color={C.glow} stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="320" height="128" fill={url('sky')} />
+        {STARS.sea.map(([x, y, r, o]) => <circle cx={x} cy={y} r={r} fill={C.cream} opacity={o} />)}
+        <circle cx="214" cy="126" r="78" fill={url('halo')} />
+        <circle cx="214" cy="126" r="27" fill={C.cream} />
+        {/* The sea, in three swells. The middle one dips, and the boat sits in the dip. */}
+        <path d="M0 126H320V200H0Z" fill={C.indigo} />
+        <g fill={C.peach}>
+          <rect x="193" y="133" width="42" height="3" rx="1.5" opacity="0.85" />
+          <rect x="200" y="141" width="28" height="3" rx="1.5" opacity="0.65" />
+          <rect x="206" y="149" width="16" height="3" rx="1.5" opacity="0.45" />
+        </g>
+        <path d="M0 146C28 138 58 138 86 147C112 156 128 171 158 167C188 163 212 142 244 144C276 146 300 154 320 148V200H0Z" fill="#232766" />
+        <g transform="translate(147 168) rotate(7) scale(1.14)">
+          <rect x="-1.25" y="-50" width="2.5" height="48" fill={C.cream} />
+          <path d="M4 -48L27 -8H4Z" fill={C.cream} />
+          <path d="M-4 -40L-21 -8H-4Z" fill={C.glow} />
+          <path d="M-26 -4H28L19 9H-18Z" fill={C.cream} />
+          <path d="M-26 -4H28L26 -1H-24Z" fill={C.rose} />
+        </g>
+        <path d="M0 171C40 162 82 167 122 173C162 179 202 178 242 171C272 166 300 167 320 171V200H0Z" fill={C.deep} />
+        <path d="M0 186C50 179 100 183 150 188C200 193 260 186 320 189V200H0Z" fill={C.night} opacity="0.55" />
+      </>
+    )
+  }
+  {
+    scene === 'night' && (
+      <>
+        <defs>
+          <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color={C.night} />
+            <stop offset="0.6" stop-color={C.indigo} />
+            <stop offset="1" stop-color={C.violet} />
+          </linearGradient>
+          <radialGradient id={id('halo')}>
+            <stop offset="0" stop-color={C.cream} stop-opacity="0.4" />
+            <stop offset="1" stop-color={C.cream} stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id={id('lamp')}>
+            <stop offset="0" stop-color={C.sun} stop-opacity="0.55" />
+            <stop offset="1" stop-color={C.sun} stop-opacity="0" />
+          </radialGradient>
+          <mask id={id('moon')}>
+            <circle cx="214" cy="50" r="18" fill="#fff" />
+            <circle cx="223" cy="44" r="16" fill="#000" />
+          </mask>
+        </defs>
+        <rect width="320" height="142" fill={url('sky')} />
+        {STARS.night.map(([x, y, r, o]) => <circle cx={x} cy={y} r={r} fill={C.cream} opacity={o} />)}
+        <circle cx="210" cy="52" r="44" fill={url('halo')} />
+        <rect x="192" y="28" width="44" height="44" fill={C.cream} mask={url('moon')} />
+        <path d="M0 142L38 104L66 122L110 82L150 124L188 96L232 130L264 108L320 142Z" fill={C.iris} />
+        <path d="M110 82L124 97L112 94L104 100L98 93Z" fill={C.violet} />
+        <path d="M0 142L30 124L56 136L98 112L136 142ZM196 142L250 116L286 134L320 120V142Z" fill={C.indigo} />
+        {/* The lake, still enough to hold the moon. */}
+        <path d="M0 140H320V200H0Z" fill="#191d4c" />
+        <g fill={C.cream}>
+          <rect x="196" y="149" width="30" height="2.5" rx="1.25" opacity="0.55" />
+          <rect x="202" y="157" width="18" height="2.5" rx="1.25" opacity="0.4" />
+          <rect x="207" y="165" width="8" height="2.5" rx="1.25" opacity="0.28" />
+        </g>
+        <path d="M0 172C46 160 104 162 160 174C192 181 208 190 220 200H0Z" fill={C.black} />
+        <path d="M34 172L44 138L54 172ZM50 174L58 150L66 174ZM132 176L140 148L148 176ZM146 180L153 158L160 180Z" fill={C.black} />
+        <circle cx="98" cy="160" r="24" fill={url('lamp')} />
+        <path d="M74 153L98 134L122 153Z" fill={C.black} />
+        <path d="M79 152H117V172H79Z" fill={C.deep} />
+        <rect x="93" y="157" width="10" height="10" rx="1" fill={C.sun} />
+      </>
+    )
+  }
+  {
+    scene === 'gift' && (
+      <>
+        <defs>
+          <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color={C.indigo} />
+            <stop offset="0.45" stop-color={C.orchid} />
+            <stop offset="0.8" stop-color={C.rose} />
+            <stop offset="1" stop-color={C.peach} />
+          </linearGradient>
+          <radialGradient id={id('halo')}>
+            <stop offset="0" stop-color={C.glow} stop-opacity="0.9" />
+            <stop offset="1" stop-color={C.glow} stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="320" height="160" fill={url('sky')} />
+        {STARS.gift.map(([x, y, r, o]) => <circle cx={x} cy={y} r={r} fill={C.cream} opacity={o} />)}
+        <circle cx="160" cy="126" r="104" fill={url('halo')} />
+        <circle cx="160" cy="126" r="54" fill={C.cream} />
+        <path d={`${sparkle(84, 62, 8)}${sparkle(244, 48, 6)}${sparkle(262, 100, 4.5)}${sparkle(58, 108, 4)}`} fill={C.cream} />
+        <path d="M0 150C56 130 108 140 160 148C216 157 270 134 320 144V200H0Z" fill={C.iris} />
+        {/* The present, with the sun coming up right behind it. */}
+        <rect x="129" y="126" width="62" height="48" rx="3" fill={C.rose} />
+        <rect x="171" y="126" width="20" height="48" fill={C.black} opacity="0.12" />
+        <rect x="124" y="112" width="72" height="16" rx="3" fill={C.blush} />
+        <rect x="153" y="112" width="14" height="62" fill={C.indigo} />
+        <path d="M160 113C150 92 128 94 135 107C139 114 151 114 160 113ZM160 113C170 92 192 94 185 107C181 114 169 114 160 113Z" fill={C.indigo} />
+        <circle cx="160" cy="111" r="4.5" fill={C.deep} />
+        <path d="M0 174C64 160 126 168 186 174C236 179 284 168 320 172V200H0Z" fill={C.indigo} />
+        <path d="M0 190C70 182 150 188 220 192C262 194 296 190 320 191V200H0Z" fill={C.deep} />
+      </>
+    )
+  }
+  {
+    scene === 'key' && (
+      <>
+        <defs>
+          <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color={C.deep} />
+            <stop offset="0.4" stop-color={C.iris} />
+            <stop offset="0.75" stop-color={C.orchid} />
+            <stop offset="1" stop-color={C.peach} />
+          </linearGradient>
+          <radialGradient id={id('halo')}>
+            <stop offset="0" stop-color={C.glow} stop-opacity="0.8" />
+            <stop offset="1" stop-color={C.glow} stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="320" height="160" fill={url('sky')} />
+        {STARS.key.map(([x, y, r, o]) => <circle cx={x} cy={y} r={r} fill={C.cream} opacity={o} />)}
+        <circle cx="160" cy="72" r="76" fill={url('halo')} />
+        <path d="M0 152C52 136 108 146 160 150C212 154 268 138 320 148V200H0Z" fill={C.iris} />
+        {/* The key stands in the ground, and its ring holds the sun. */}
+        <circle cx="160" cy="72" r="27" fill={C.iris} />
+        <circle cx="160" cy="72" r="17" fill={C.sun} />
+        <circle cx="160" cy="72" r="31" fill="none" stroke={C.cream} stroke-width="11" />
+        <path d="M154.5 106H165.5V184H154.5Z" fill={C.cream} />
+        <path d="M165.5 142H183V152H165.5ZM165.5 159H177V169H165.5Z" fill={C.cream} />
+        <rect x="150" y="104" width="20" height="8" rx="2.5" fill={C.glow} />
+        <path d="M0 176C60 163 122 170 182 176C232 181 282 170 320 174V200H0Z" fill={C.indigo} />
+        <path d="M0 191C70 184 150 189 220 193C262 195 296 191 320 192V200H0Z" fill={C.deep} />
+      </>
+    )
+  }
+</svg>

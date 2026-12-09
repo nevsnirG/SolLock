@@ -17,39 +17,51 @@
 :root {
   color-scheme: light dark;
 
-  /* Every colour holds a light and a dark value. A dark band on a light page sets color-scheme: dark and gets the dark ones. */
-  --bg: light-dark(#ffffff, #0b0b0a);
-  --paper: light-dark(#ffffff, #151514);
-  --paper-2: light-dark(#f5f5f3, #1d1d1b);
-  --paper-3: light-dark(#ecece8, #272725);
-  --ink: light-dark(#0b0b0a, #f6f6f3);
-  --ink-2: light-dark(#3d3d3a, #c8c8c3);
-  --muted: light-dark(#6e6e69, #9b9b95);
-  --rule: light-dark(#e8e8e4, #272725);
-  --rule-strong: light-dark(#d0d0cb, #414140);
+  /*
+   * Every colour holds a light and a dark value. A dark band on a light page sets color-scheme: dark and gets the dark ones.
+   * The ink is the night sky just before sunrise, a deep blue, and the greys lean the same way so they belong to it.
+   */
+  --bg: light-dark(#ffffff, #12152e);
+  --paper: light-dark(#ffffff, #1a1e3c);
+  --paper-2: light-dark(#f3f4fa, #22274a);
+  --paper-3: light-dark(#e8e9f3, #2d325a);
+  --ink: light-dark(#12152e, #f6f5f1);
+  --ink-2: light-dark(#3a3d5c, #cbccdd);
+  --muted: light-dark(#636680, #a0a2be);
+  --rule: light-dark(#e4e5ef, #2d325a);
+  --rule-strong: light-dark(#cbcddd, #484d7c);
   /* The edge of a form field: 3:1 against the surface it sits on. */
-  --field-edge: light-dark(#8f8f8a, #77776f);
+  --field-edge: light-dark(#8587a3, #8286b4);
 
   /* The one accent is the sun. Brass is the same hue, dark enough to read as text on a light page. */
   --sun: light-dark(#f7a823, #fbb93a);
   --sun-hover: light-dark(#f9b744, #fcc75e);
-  --sun-ink: #0b0b0a;
+  --sun-ink: #12152e;
   --brass: light-dark(#955800, #fbb93a);
-  --brass-soft: light-dark(#fff3da, #2b2110);
+  --brass-soft: light-dark(#fff3da, #37293f);
+
+  /* The sky around the sun as it rises: only for pictures and backgrounds, never for a button or a state. */
+  --dawn-violet: #6a5bd6;
+  --dawn-rose: #e2708f;
+  --dawn-peach: #ffb07a;
+  --dawn-light: #ffe6ad;
+  /* A wash of that sky behind a picture of the interface. */
+  --wash-1: light-dark(#e9e8fb, #2a2c66);
+  --wash-2: light-dark(#fdeee0, #46305f);
 
   --seal: light-dark(#12714f, #62d3a2);
-  --seal-soft: light-dark(#e2f4ec, #11261d);
+  --seal-soft: light-dark(#e2f4ec, #143230);
   --warn: light-dark(#b3361a, #f59a7c);
-  --warn-soft: light-dark(#fce9e2, #331d17);
+  --warn-soft: light-dark(#fce9e2, #3e2233);
   --tint-1: var(--brass-soft);
   --tint-2: var(--seal-soft);
 
-  --btn-bg: light-dark(#0b0b0a, #f6f6f3);
-  --btn-ink: light-dark(#ffffff, #0b0b0a);
-  --btn-hover: light-dark(#2e2e2b, #dcdcd7);
+  --btn-bg: light-dark(#12152e, #f6f5f1);
+  --btn-ink: light-dark(#ffffff, #12152e);
+  --btn-hover: light-dark(#2d325a, #dcdbe6);
   --focus: light-dark(#1d5fe0, #86b6ff);
-  --shadow: light-dark(rgba(11, 11, 10, 0.1), rgba(0, 0, 0, 0.5));
-  --overlay: light-dark(rgba(11, 11, 10, 0.55), rgba(0, 0, 0, 0.7));
+  --shadow: light-dark(rgba(18, 21, 46, 0.12), rgba(5, 6, 20, 0.5));
+  --overlay: light-dark(rgba(18, 21, 46, 0.55), rgba(5, 6, 20, 0.7));
 
   --radius: 20px;
   --radius-sm: 12px;

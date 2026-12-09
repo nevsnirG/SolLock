@@ -14,7 +14,7 @@ export const MARK = {
 } as const;
 
 /** From global.css: the ink, the paper and the sun. The sun keeps its colour in both themes. */
-export const MARK_COLOURS = { ink: '#0b0b0a', paper: '#ffffff', sun: '#f7a823' } as const;
+export const MARK_COLOURS = { ink: '#12152e', paper: '#ffffff', sun: '#f7a823' } as const;
 
 export const MARK_VIEW_BOX = `0 0 ${MARK_SIZE} ${MARK_SIZE}`;
 

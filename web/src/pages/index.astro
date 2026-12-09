@@ -1,15 +1,11 @@
 ---
 import '../styles/home.css';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
-import Anchor from '@lucide/astro/icons/anchor';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import BellOff from '@lucide/astro/icons/bell-off';
 import Blocks from '@lucide/astro/icons/blocks';
 import Check from '@lucide/astro/icons/check';
 import CodeXml from '@lucide/astro/icons/code-xml';
-import Gift from '@lucide/astro/icons/gift';
 import Info from '@lucide/astro/icons/info';
-import KeyRound from '@lucide/astro/icons/key-round';
 import LockKeyhole from '@lucide/astro/icons/lock-keyhole';
 import Receipt from '@lucide/astro/icons/receipt';
 import ShieldCheck from '@lucide/astro/icons/shield-check';
@@ -18,6 +14,7 @@ import Waypoints from '@lucide/astro/icons/waypoints';
 import { CUSTODIAN_ADDRESS, feeRule, formatSol, LAMPORTS_PER_SOL, lockFee } from '@sollock/core';
 import { getCollection } from 'astro:content';
 import { REPOSITORY_URL, SALE_PRICE_2020_USD, SITE_DESCRIPTION } from '../config.ts';
+import ReasonArt from '../components/ReasonArt.astro';
 import SeasonalPromo from '../components/SeasonalPromo.astro';
 import Base from '../layouts/Base.astro';
 import { webApplication } from '../lib/structured.ts';
@@ -141,13 +138,22 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
       </form>
     </div>
 
-    <div class="wrap">
-      <ul class="proof">
-        <li><Wallet /> Signed in your own wallet</li>
-        <li><ShieldCheck /> Kept by the Solana network</li>
-        <li><Receipt /> One fee, shown before you sign</li>
-        <li><CodeXml /> Code anyone can read</li>
-      </ul>
+    <!-- The ground under the sky: three lines of hills, and the sun coming up behind them. -->
+    <div class="hero-ground">
+      <span class="hero-sun" aria-hidden="true"></span>
+      <svg class="hero-land" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 34C180 6 360 44 560 30C760 16 900 2 1120 22C1260 34 1360 14 1440 22V200H0Z"></path>
+        <path d="M0 66C200 40 420 78 660 62C880 48 1080 80 1440 52V200H0Z"></path>
+        <path d="M0 100C260 76 520 108 800 92C1040 80 1240 104 1440 88V200H0Z"></path>
+      </svg>
+      <div class="wrap">
+        <ul class="proof">
+          <li><Wallet /> Signed in your own wallet</li>
+          <li><ShieldCheck /> Kept by the Solana network</li>
+          <li><Receipt /> One fee, shown before you sign</li>
+          <li><CodeXml /> Code anyone can read</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -163,24 +169,32 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
       </div>
       <ul class="benefits" data-reveal="group">
         <li class="benefit">
-          <span class="ico" aria-hidden="true"><Anchor /></span>
-          <h3>Ride out the dips</h3>
-          <p>When the price drops, selling in a panic is tempting. With a lock, that choice is off the table until your date.</p>
+          <ReasonArt scene="sea" />
+          <div class="benefit-text">
+            <h3>Ride out the dips</h3>
+            <p>When the price drops, selling in a panic is tempting. With a lock, that choice is off the table until your date.</p>
+          </div>
         </li>
         <li class="benefit">
-          <span class="ico" aria-hidden="true"><BellOff /></span>
-          <h3>Tune out the noise</h3>
-          <p>Stop checking the price ten times a day. Your date is set, so the daily swings can wait.</p>
+          <ReasonArt scene="night" />
+          <div class="benefit-text">
+            <h3>Tune out the noise</h3>
+            <p>Stop checking the price ten times a day. Your date is set, so the daily swings can wait.</p>
+          </div>
         </li>
         <li class="benefit">
-          <span class="ico" aria-hidden="true"><Gift /></span>
-          <h3>A gift that opens later</h3>
-          <p>Lock Solana for a child or a friend, to open on an 18th birthday, a graduation or a wedding. From that day it's theirs.</p>
+          <ReasonArt scene="gift" />
+          <div class="benefit-text">
+            <h3>A gift that opens later</h3>
+            <p>Lock Solana for a child or a friend, to open on an 18th birthday, a graduation or a wedding. From that day it's theirs.</p>
+          </div>
         </li>
         <li class="benefit">
-          <span class="ico" aria-hidden="true"><KeyRound /></span>
-          <h3>Yours the whole time</h3>
-          <p>Your Solana sits in an account on the Solana network that only your wallet can withdraw from, on your date.</p>
+          <ReasonArt scene="key" />
+          <div class="benefit-text">
+            <h3>Yours the whole time</h3>
+            <p>Your Solana sits in an account on the Solana network that only your wallet can withdraw from, on your date.</p>
+          </div>
         </li>
       </ul>
     </div>

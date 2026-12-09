@@ -17,8 +17,8 @@ const fonts = [400, 500, 600].map((weight) => ({ name: 'Geist', data: font(weigh
 
 // The dark theme's colours, copied from global.css: the cards match the home page's hero.
 const BG = MARK_COLOURS.ink;
-const INK = '#f6f6f3';
-const INK_2 = '#c8c8c3';
+const INK = '#f6f5f1';
+const INK_2 = '#cbccdd';
 const SUN = MARK_COLOURS.sun;
 
 const h = (type, style, ...children) => ({ type, props: { style: { display: 'flex', ...style }, children: children.flat() } });
@@ -55,7 +55,9 @@ function card({ kicker, title, sub, titleSize = 76, art, titleMax = 960 }) {
       height: 630 - 2 * 60,
       boxSizing: 'content-box',
       background: BG,
-      backgroundImage: 'radial-gradient(circle at 86% 118%, rgba(247, 168, 35, 0.42) 0%, rgba(11, 11, 10, 0) 54%)',
+      // The sun, then the rose and violet of the sky around it, as on the home page's hero.
+      backgroundImage:
+        'radial-gradient(circle at 86% 118%, rgba(247, 168, 35, 0.5) 0%, rgba(226, 112, 143, 0.24) 30%, rgba(106, 91, 214, 0.14) 48%, rgba(18, 21, 46, 0) 66%)',
       padding: '60px 72px',
       position: 'relative',
       flexDirection: 'column',
