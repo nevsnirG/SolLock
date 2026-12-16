@@ -14,7 +14,7 @@
   "dependencies": {
     "@sollock/core": "workspace:*",
     "@solana/kit": "8.6.0",
-    "hono": "4.13.14"
+    "hono": "4.13.16"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.4.11",
