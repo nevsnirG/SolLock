@@ -1,6 +1,6 @@
 # @sollock/web
 
-The SolLock site: static Astro pages plus one React island, the lock builder (`src/islands/LockBuilder.tsx`). The Worker in `../worker` serves the built `dist/` and owns `/api`.
+The SolLock site: static Astro pages plus one React island, the lock builder (`src/islands/LockBuilder.tsx`). The Worker in `../worker` serves the built `dist/` and owns `/api` and `/media` (video, which it sends in the parts a browser asks for).
 
 - `src/pages`: the lock builder, My locks, the FAQ, the About page, the custodian check, the guides under `/learn`, and the terms, privacy and affiliate pages. The legal texts are drafts for the lawyer. `robots.txt` and the sitemap are generated at build time.
 - `src/content/learn`: the guides, one Markdown file per page, with the slug as the file name. `searchTitle` is the `<title>` for search engines and `title` is the heading on the page. The running text follows the site's words (Solana for the coin, SOL only with an amount), which the tests enforce; headings, and links that quote a guide's heading, may say SOL. A search result shows about 60 characters of a title and 160 of a description, so `searchTitle` and `description` stay within that, and the site name follows a title only when both fit (`src/lib/pageTitle.ts`). `section` puts the guide under one of the headings of the learn page (`src/lib/guideSections.ts`), and `scripts/og.mjs` draws each guide its own share image from its heading.

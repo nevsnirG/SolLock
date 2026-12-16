@@ -1350,3 +1350,97 @@ html:not(.js) .needs-js {
 .promo-home {
   margin-top: clamp(28px, 4vw, 44px);
 }
+
+/* The trailer, under the hero and the promo (Trailer.astro). The film is a night scene, so its frame is dark in both themes. */
+.trailer {
+  position: relative;
+  /* Narrower than the page, so the whole picture fits a laptop screen under the header. */
+  max-width: 1000px;
+  margin: clamp(28px, 4vw, 44px) auto 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #12152e;
+  box-shadow: 0 28px 56px -36px var(--shadow);
+}
+.trailer video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.trailer-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding: clamp(14px, 2.2vw, 26px);
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.trailer-play:focus-visible {
+  outline: none;
+}
+.trailer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 20px 6px 6px;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--sun-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background 0.15s,
+    scale 0.2s var(--ease-out);
+}
+.trailer-play:hover .trailer-pill {
+  background: var(--sun-hover);
+  scale: 1.03;
+}
+.trailer-play:active .trailer-pill {
+  scale: 0.98;
+}
+.trailer-play:focus-visible .trailer-pill {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.trailer-ico {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sun-ink);
+  color: var(--sun);
+}
+.trailer-ico svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  translate: 1px 0;
+}
+.trailer-time {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+@media (max-width: 640px) {
+  /* The picture is too small for the words here: the round button alone, clear of the film's own title. */
+  .trailer {
+    border-radius: 14px;
+  }
+  .trailer-play {
+    place-items: end;
+    padding: 10px;
+  }
+  .trailer-pill {
+    padding: 0;
+  }
+  .trailer-label,
+  .trailer-time {
+    display: none;
+  }
+}

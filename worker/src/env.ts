@@ -13,6 +13,8 @@ export interface Env {
   COINGECKO_API_KEY?: string;
   RPC_LIMITER: RateLimit;
   LOOKUP_LIMITER: RateLimit;
+  /** The built site's files, for the one folder the Worker serves itself (media.ts). */
+  ASSETS: Fetcher;
 }
 
 export interface Deps {

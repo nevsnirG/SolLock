@@ -10,7 +10,9 @@
 
   "assets": {
     "directory": "../web/dist",
-    "run_worker_first": ["/api/*"],
+    "binding": "ASSETS",
+    // /media holds video, which a browser asks for in parts. Static files are only sent whole, so the Worker cuts the parts.
+    "run_worker_first": ["/api/*", "/media/*"],
     "not_found_handling": "404-page"
   },
 

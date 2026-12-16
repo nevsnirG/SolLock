@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, SOL_PRICE_USD, test } from './fixtures.ts';
 
 const GUIDES = [
@@ -456,5 +456,47 @@ test.describe('the guides', () => {
     const listed: string[] = [];
     for (const part of await locs(new URL(sitemapUrl!).pathname)) listed.push(...(await locs(part)));
     expect(listed.map((path) => path.replace(/\/$/, '') || '/').sort()).toEqual([...PAGES].sort());
+  });
+});
+
+test.describe('the trailer on the home page', () => {
+  test('sits between the hero and the reasons to lock, and loads no film until it is started', async ({ page }) => {
+    const films: string[] = [];
+    page.on('request', (request) => request.url().includes('/media/') && films.push(request.url()));
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    expect(films).toEqual([]);
+
+    const play = page.getByRole('button', { name: 'Watch the trailer, 43 seconds' });
+    const video = page.locator('.trailer video');
+    await expect(play).toBeVisible();
+    await expect(video).not.toHaveAttribute('controls');
+    const top = async (locator: Locator) => (await locator.boundingBox())!.y;
+    expect(await top(page.locator('.hero-cta').first())).toBeLessThan(await top(video));
+    expect(await top(video)).toBeLessThan(await top(page.getByRole('heading', { name: 'Why lock your SOL?' })));
+
+    // From the first press on, the video's own controls take over.
+    const asked = page.waitForRequest((request) => request.url().endsWith('/media/sollock-trailer.mp4'));
+    await play.click();
+    await asked;
+    await expect(play).toBeHidden();
+    await expect(video).toHaveAttribute('controls');
+  });
+
+  test('keeps the controls of the video itself without JavaScript', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.locator('.trailer video')).toHaveAttribute('controls');
+    await expect(page.locator('.trailer-play')).toBeHidden();
+    await context.close();
+  });
+
+  test('comes in parts when a browser asks for parts, which Safari needs to play it', async ({ request }) => {
+    const part = await request.get('/media/sollock-trailer.mp4', { headers: { range: 'bytes=0-1' } });
+    expect(part.status()).toBe(206);
+    expect(part.headers()['content-type']).toBe('video/mp4');
+    expect(part.headers()['content-range']).toMatch(/^bytes 0-1\/\d+$/);
+    expect((await part.body()).byteLength).toBe(2);
   });
 });

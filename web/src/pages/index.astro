@@ -15,6 +15,7 @@ import { getCollection } from 'astro:content';
 import { REPOSITORY_URL, SALE_PRICE_2020_USD, SITE_DESCRIPTION } from '../config.ts';
 import Scene from '../components/Scene.astro';
 import SeasonalPromo from '../components/SeasonalPromo.astro';
+import Trailer from '../components/Trailer.astro';
 import Base from '../layouts/Base.astro';
 import { bySection, sceneFor } from '../lib/guideSections.ts';
 import { webApplication } from '../lib/structured.ts';
@@ -168,6 +169,7 @@ const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
 
   <div class="wrap">
     <SeasonalPromo class="promo-home" />
+    <Trailer />
   </div>
 
   <section class="band" aria-labelledby="whyTitle">

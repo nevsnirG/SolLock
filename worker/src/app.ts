@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { clusterOf, type Deps, type Env } from './env.ts';
+import { mountMedia } from './media.ts';
 import { mountPrice } from './price.ts';
 import { mountRpc } from './rpc.ts';
 
@@ -17,6 +18,7 @@ export function createApp(deps: Deps) {
   app.get('/api/health', (c) => c.json({ ok: true, cluster: clusterOf(c.env) }, 200, { 'cache-control': 'no-store' }));
   mountRpc(app, deps);
   mountPrice(app, deps);
+  mountMedia(app);
 
   app.all('/api/*', (c) => c.json({ error: 'Not found.' }, 404));
   // Never logged: an error can carry request data.

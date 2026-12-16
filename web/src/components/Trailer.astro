@@ -1,0 +1,47 @@
+---
+// The trailer on the home page. It loads nothing but its first picture until someone presses play.
+// The film itself is in public/media: the Worker serves that folder, because a browser asks for a video in parts.
+import Play from '@lucide/astro/icons/play';
+// Never inlined as data: the page's CSP only lets a video and its captions come from the site itself.
+import captions from '../assets/trailer/captions.vtt?url&no-inline';
+import poster from '../assets/trailer/poster.jpg?url&no-inline';
+
+const FILM = '/media/sollock-trailer.mp4';
+---
+
+<div class="trailer">
+  <video controls playsinline preload="none" poster={poster} width="1280" height="720" aria-label="The SolLock trailer">
+    <source src={FILM} type="video/mp4" />
+    <track kind="captions" srclang="en" label="English" src={captions} />
+    <a href={FILM}>Watch the SolLock trailer</a>
+  </video>
+  <!-- Without JavaScript the video keeps its own controls, and this button stays away. -->
+  <button class="trailer-play" type="button" aria-label="Watch the trailer, 43 seconds" hidden>
+    <span class="trailer-pill">
+      <span class="trailer-ico"><Play /></span>
+      <span class="trailer-label">Watch the trailer</span>
+      <span class="trailer-time">0:43</span>
+    </span>
+  </button>
+</div>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('.trailer video');
+  const button = document.querySelector<HTMLButtonElement>('.trailer-play');
+
+  if (video && button) {
+    // The whole picture is the play button until the film starts; from then on the video has its own controls.
+    const handOver = () => {
+      button.hidden = true;
+      video.controls = true;
+    };
+    video.controls = false;
+    button.hidden = false;
+    video.addEventListener('play', handOver, { once: true });
+    button.addEventListener('click', () => {
+      handOver();
+      video.focus();
+      void video.play().catch(() => {});
+    });
+  }
+</script>
