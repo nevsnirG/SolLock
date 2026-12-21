@@ -12,6 +12,8 @@ overrides:
   fflate@<0.8.3: '0.8.3'
 # miniflare pins ws 8.21.0, which can be made to run out of memory (GHSA-37g9-w4hg-h9qr). Can go once wrangler ships a newer one.
   miniflare>ws: '8.23.0'
+# svgo pins css-what 7, whose selector parser can overflow the stack and passes raw delimiters through (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff). Only 8.1.0 has the fix. Can go once svgo ships with it.
+  css-what@<8.1.0: '8.1.0'
 # astro2tsx (astro check) does not declare the @emnapi/runtime it needs, so pnpm gave it rolldown's 2.0 beta, which crashes it.
 packageExtensions:
   '@astrojs/astro2tsx@0.1.3':
