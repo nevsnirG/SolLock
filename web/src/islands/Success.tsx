@@ -7,6 +7,7 @@ import { durationText } from '../lib/duration.ts';
 import type { LockResult } from '../lib/lockFlow.ts';
 import { fiatValue, type Price, priceNote } from '../lib/money.ts';
 import { type LockedFacts, noteFactsFromLock, receiptFilename, receiptText, recoveryNote, recoveryNoteFilename } from '../lib/recovery.ts';
+import { AddToCalendar } from './AddToCalendar.tsx';
 import { useNow } from './hooks.ts';
 import { ExternalLink } from './shared.tsx';
 import { printPart, TextPanel } from './TextPanel.tsx';
@@ -34,6 +35,13 @@ export function Success({ result, price, art, onAnother }: { result: LockResult;
       </p>
 
       <RecoveryNoteCard facts={facts} />
+      <p className="remind-row">
+        <AddToCalendar
+          facts={{ lock: plan.lockAddress, unlockAt: plan.unlockAt, withdrawer: plan.withdrawer, role: plan.gift ? 'giver' : 'owner', cluster: CLUSTER }}
+          google
+        />
+        <span>A reminder for the day it opens, kept in your own calendar.</span>
+      </p>
       {plan.testLock && <p className="opens">Come back after {unlockLabel(plan.unlockAt)} and withdraw it on My locks, so you know how that works.</p>}
 
       <div className="done-actions">

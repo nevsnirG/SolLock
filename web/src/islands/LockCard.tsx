@@ -1,9 +1,11 @@
 import type { Address } from '@solana/kit';
-import { formatSol, isPlainLock, type LockView, lockViewAt, type UnixSeconds, type UnlockAction } from '@sollock/core';
+import { formatSol, isPlainLock, type LockView, lockViewAt, relockProblem, type UnixSeconds, type UnlockAction } from '@sollock/core';
 import { CLUSTER, explorerAddressUrl, SITE_URL } from '../config.ts';
-import { lockAction, lockCardTitle, lockCardWhen, type LockRow } from '../lib/myLocks.ts';
+import type { CalendarFacts } from '../lib/calendar.ts';
+import { lockAction, lockCalendarFacts, lockCardTitle, lockCardWhen, type LockRow } from '../lib/myLocks.ts';
 import { noteFactsFromView, recoveryNote, recoveryNoteFilename } from '../lib/recovery.ts';
 import { isBusy, type SigningPhase } from '../lib/signing.ts';
+import { AddToCalendar } from './AddToCalendar.tsx';
 import { ExternalLink, SigningStatus } from './shared.tsx';
 import { TextPanel } from './TextPanel.tsx';
 import type { SiteWallet } from './wallet.tsx';
@@ -13,6 +15,8 @@ export interface CardContext {
   now: UnixSeconds;
   phaseOf: (lock: Address) => SigningPhase;
   onAction: (action: UnlockAction, lock: Address) => void;
+  /** Opens the screen that gives an open lock a new date. */
+  onRelock: (row: LockRow) => void;
   openNoteFor: Address | null;
   onToggleNote: (lock: Address) => void;
 }
@@ -37,10 +41,13 @@ export function LockCard({ row, context }: { row: LockRow; context: CardContext 
       <LockWarnings view={view} />
       <LockActions
         action={lockAction(view, wallet.address)}
+        canRelock={relockProblem(view, wallet.address) === null}
         busy={isBusy(phase) || !wallet.signer}
         hasNote={noteFacts !== null}
         noteOpen={noteOpen}
+        calendar={lockCalendarFacts({ ...row, view }, CLUSTER)}
         onAction={(action) => context.onAction(action, view.address)}
+        onRelock={() => context.onRelock({ ...row, view })}
         onToggleNote={() => context.onToggleNote(view.address)}
         explorerUrl={explorerAddressUrl(view.address)}
       />
@@ -85,20 +92,28 @@ function LockWarnings({ view }: { view: LockView }) {
 
 interface LockActionsProps {
   action: UnlockAction | null;
+  canRelock: boolean;
   busy: boolean;
   hasNote: boolean;
   noteOpen: boolean;
+  calendar: CalendarFacts | null;
   onAction: (action: UnlockAction) => void;
+  onRelock: () => void;
   onToggleNote: () => void;
   explorerUrl: string;
 }
 
-function LockActions({ action, busy, hasNote, noteOpen, onAction, onToggleNote, explorerUrl }: LockActionsProps) {
+function LockActions({ action, canRelock, busy, hasNote, noteOpen, calendar, onAction, onRelock, onToggleNote, explorerUrl }: LockActionsProps) {
   return (
     <div className="lc-actions">
       {action === 'withdraw' && (
         <button type="button" className="btn cta" disabled={busy} onClick={() => onAction('withdraw')}>
           Withdraw
+        </button>
+      )}
+      {canRelock && (
+        <button type="button" className="btn" disabled={busy} onClick={onRelock}>
+          Lock again
         </button>
       )}
       {action === 'deactivate' && (
@@ -111,6 +126,7 @@ function LockActions({ action, busy, hasNote, noteOpen, onAction, onToggleNote, 
           Recovery note
         </button>
       )}
+      {calendar && <AddToCalendar facts={calendar} />}
       <ExternalLink className="lc-link" href={explorerUrl}>
         See it on the explorer
       </ExternalLink>

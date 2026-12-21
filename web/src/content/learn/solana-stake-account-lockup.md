@@ -3,7 +3,7 @@ title: "How Solana stake account lockups work"
 searchTitle: "How Solana stake account lockups work"
 description: "The lockup inside a Solana stake account, field by field: the timestamp, the epoch and the custodian, and what the network refuses while it is in force."
 published: 2026-11-03
-updated: 2026-11-10
+updated: 2026-12-21
 order: 8
 section: lock
 related: [solana-locking-vs-staking, can-you-unlock-solana-early, solana-cli-stake-account-lockup]
@@ -34,7 +34,7 @@ As long as the timestamp or the epoch lies in the future, the lockup is in force
 
 - **Withdrawing**, unless the custodian signs.
 - **Changing the withdraw authority**, unless the custodian signs. You cannot hand the lock to a fresh key and walk off with it.
-- **Changing the lockup.** Only the custodian may move the date while the lock is in force. Once the date has passed, the withdraw authority may set a new one.
+- **Changing the lockup.** Only the custodian may move the date while the lock is in force. Once the date has passed, the withdraw authority may set a new one. On [My locks](/my-locks) that is the Lock again button.
 
 Some things stay allowed: delegating to a validator, deactivating, and splitting the account in two. None of them moves Solana out. A split account carries the same lockup, and two accounts can only be merged if their lockups match.
 

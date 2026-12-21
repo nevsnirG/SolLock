@@ -1465,7 +1465,8 @@ body[data-view='success'] .intro {
 .keep-how {
   display: none;
 }
-.keep-print {
+.keep-print,
+.remind-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1473,6 +1474,13 @@ body[data-view='success'] .intro {
   margin: 16px 0 0;
   color: var(--muted);
   font-size: 14px;
+}
+/* The second way into a calendar, next to the button that saves the file. */
+.cal-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration-color: var(--sun);
 }
 .done-lede {
   margin: 28px 0;
@@ -1801,6 +1809,37 @@ body[data-view='success'] .intro {
 }
 .note-panel {
   margin: 14px 0 0;
+}
+/* Locking an open lock again takes the place of the list, in the lock builder's own form. */
+.locks-page .flow {
+  margin-top: 0;
+}
+.relock-what {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--tint-2);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.relock-what b {
+  color: var(--ink);
+}
+.note.relocked {
+  font-size: 15px;
+}
+.note.relocked p {
+  margin: 0;
+}
+.note.relocked p + p {
+  margin-top: 8px;
+}
+.note.relocked .relocked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
 }
 .locks-page details.lookup {
   margin-top: 28px;

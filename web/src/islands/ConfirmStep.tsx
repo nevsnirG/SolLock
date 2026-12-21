@@ -61,7 +61,7 @@ export function ConfirmStep(props: ConfirmStepProps) {
   );
 }
 
-function SummaryRow({ term, value, note, onChange }: { term: string; value: ReactNode; note?: ReactNode; onChange?: (() => void) | null }) {
+export function SummaryRow({ term, value, note, onChange }: { term: string; value: ReactNode; note?: ReactNode; onChange?: (() => void) | null }) {
   return (
     <div>
       <dt>{term}</dt>
@@ -150,7 +150,8 @@ function CostBreakdown({ draft, rent, price }: { draft: Draft; rent: Rent; price
   );
 }
 
-function TransactionDetails({ preview }: { preview: LockPreview }) {
+/** The decoded instructions, for a new lock or for one that is locked again. */
+export function TransactionDetails({ preview }: { preview: Pick<LockPreview, 'instructions'> & { placeholder?: boolean } }) {
   return (
     <details className="more">
       <summary>The full transaction</summary>
@@ -182,16 +183,19 @@ function TransactionDetails({ preview }: { preview: LockPreview }) {
   );
 }
 
-function SafeguardChecks({
+/** `again` is for a lock that exists already and gets a new date: the same safeguards, said for that. */
+export function SafeguardChecks({
   draft,
   confirmations,
   onChange,
   disabled,
+  again = false,
 }: {
   draft: Draft;
   confirmations: Confirmations;
   onChange: (next: Partial<Confirmations>) => void;
   disabled: boolean;
+  again?: boolean;
 }) {
   const box = (key: Exclude<keyof Confirmations, 'typedWord'>, label: string) => (
     <label className="check">
@@ -212,7 +216,12 @@ function SafeguardChecks({
             : "My wallet's recovery phrase is backed up. If I lose it, this Solana is gone for good.",
         )}
         {draft.gift && box('recipientHoldsWallet', 'The address belongs to a wallet the recipient holds themselves.')}
-        {box('withdrawalRightWaived', 'I ask you to create the lock now. I understand I lose my right of withdrawal once it exists.')}
+        {box(
+          'withdrawalRightWaived',
+          again
+            ? 'I ask you to lock it again now. I understand I lose my right of withdrawal once it is locked.'
+            : 'I ask you to create the lock now. I understand I lose my right of withdrawal once it exists.',
+        )}
       </div>
       <div className="type-lock">
         <label htmlFor="typeLock">
@@ -240,7 +249,7 @@ function SafeguardChecks({
   );
 }
 
-function SignButton({ wallet, busy, blocked }: { wallet: SiteWallet; busy: boolean; blocked: boolean }) {
+export function SignButton({ wallet, busy, blocked }: { wallet: SiteWallet; busy: boolean; blocked: boolean }) {
   if (wallet.status !== 'connected') {
     return (
       <button type="submit" className="btn wide big cta" disabled={wallet.status === 'connecting' || blocked}>
@@ -256,7 +265,7 @@ function SignButton({ wallet, busy, blocked }: { wallet: SiteWallet; busy: boole
 }
 
 /** While boxes are unticked the button is simply off; only a problem with the lock itself is spelled out. */
-function SignHint({ wallet, phase, blocked, problem }: { wallet: SiteWallet; phase: SigningPhase; blocked: boolean; problem: string | undefined }) {
+export function SignHint({ wallet, phase, blocked, problem }: { wallet: SiteWallet; phase: SigningPhase; blocked: boolean; problem: string | undefined }) {
   if (wallet.signerProblem) return <p className="err">{wallet.signerProblem}</p>;
   if (phase.kind !== 'idle') return <SigningStatus phase={phase} walletName={wallet.displayName} />;
   if (blocked) return problem ? <>{problem}</> : null;

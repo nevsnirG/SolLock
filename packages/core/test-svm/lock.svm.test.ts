@@ -37,13 +37,16 @@ import {
   MEMO_PROGRAM_ADDRESS,
   parseSol,
   planLock,
+  planRelock,
   type RawAccount,
   readLockAccount,
+  relockTransactionMessage,
   STAKE_ACCOUNT_SPACE,
   STAKE_PROGRAM_ADDRESS,
   SYSTEM_PROGRAM_ADDRESS,
   testLockUnlockAt,
   utcMidnight,
+  verifyRelockedAccount,
   withdrawAllInstruction,
 } from '../src/index.ts';
 
@@ -317,6 +320,105 @@ describe('on the date', () => {
     const before = balance(friend.address);
     expectOk(await send(friend, [withdrawAllInstruction(view, friend, friend.address)]));
     expect(balance(friend.address) - before).toBe(parseSol('2') + rent - 5_000n);
+  });
+});
+
+describe('locking again after the date', () => {
+  const AGAIN = newYearsDayUnlockAt(2037);
+
+  const viewAt = (address: Address, now: bigint) => readLockAccount(address, raw(address), { now, epoch: 0n, rent });
+
+  async function relock(wallet: TransactionSigner, address: Address, unlockAt: bigint, now: bigint) {
+    const plan = planRelock({ wallet, view: viewAt(address, now), unlockAt, feeAddress, now, computeUnitLimit: 20_000 });
+    const lifetime = { blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1_000_000n };
+    const result = svm.sendTransaction(await signTransactionMessageWithSigners(relockTransactionMessage(plan, lifetime)));
+    svm.expireBlockhash();
+    return { plan, result };
+  }
+
+  it('sets the new date on the same account for the fee alone, and it is shut again', async () => {
+    const { plan: made } = await lock();
+    setTime(UNLOCK);
+    const walletBefore = balance(user.address);
+    const feesBefore = balance(feeAddress);
+
+    const { plan, result } = await relock(user, made.lockAddress, AGAIN, UNLOCK);
+    const computeUnits = expectOk(result).computeUnitsConsumed();
+    console.log(`Relock used ${computeUnits} compute units.`);
+
+    const view = viewAt(made.lockAddress, UNLOCK);
+    expect(verifyRelockedAccount(view, { withdrawer: user.address, unlockAt: AGAIN, lamports: plan.lamports })).toEqual([]);
+    expect(view).toMatchObject({
+      state: 'initialized',
+      lamports: parseSol('2') + rent,
+      lockedAmount: parseSol('2'),
+      staker: user.address,
+      withdrawer: user.address,
+      unlockAt: AGAIN,
+      lockupEpoch: 0n,
+      custodian: CUSTODIAN_ADDRESS,
+      custodianIsNobody: true,
+      lockedNow: true,
+      canWithdraw: false,
+    });
+    expect(balance(feeAddress) - feesBefore).toBe(parseSol('0.01'));
+    // The fee and the 5,000-lamport signature fee: nothing else leaves the wallet.
+    expect(walletBefore - balance(user.address)).toBe(plan.fee + 5_000n);
+
+    const withdrawal = await send(user, [getWithdrawInstruction({ stake: made.lockAddress, recipient: user.address, withdrawAuthority: user, args: 1n })]);
+    expect(expectFailure(withdrawal)).toMatch(LOCKUP_IN_FORCE);
+    const earlier = await send(user, [
+      getSetLockupInstruction({ stake: made.lockAddress, authority: user, unixTimestamp: UNLOCK, epoch: 0n, custodian: CUSTODIAN_ADDRESS }),
+    ]);
+    expect(expectFailure(earlier)).toMatch(MISSING_SIGNATURE);
+  });
+
+  it('opens again at the new date, and can then be withdrawn', async () => {
+    const { plan: made } = await lock();
+    setTime(UNLOCK);
+    expectOk((await relock(user, made.lockAddress, AGAIN, UNLOCK)).result);
+
+    setTime(AGAIN - 1n);
+    expect(viewAt(made.lockAddress, AGAIN - 1n).canWithdraw).toBe(false);
+    setTime(AGAIN);
+    const view = viewAt(made.lockAddress, AGAIN);
+    expectOk(await send(user, [withdrawAllInstruction(view, user, user.address)]));
+    expect(raw(made.lockAddress)).toBeNull();
+  });
+
+  it('cannot be done before the date: the builder refuses, and so does the network', async () => {
+    const { plan: made } = await lock();
+    expect(() => planRelock({ wallet: user, view: viewAt(made.lockAddress, NOW), unlockAt: AGAIN, feeAddress, now: NOW })).toThrow(/still locked/);
+    // A view from a clock that runs ahead gets past the builder; the network still says no.
+    const { result } = await relock(user, made.lockAddress, AGAIN, UNLOCK);
+    expect(expectFailure(result)).toMatch(MISSING_SIGNATURE);
+    expect(viewAt(made.lockAddress, NOW).unlockAt).toBe(UNLOCK);
+    expect(balance(feeAddress)).toBe(parseSol('0.01'));
+  });
+
+  it('lets a gift recipient lock the gift again, and not the giver', async () => {
+    const { plan: made } = await lock({ recipient: friend.address });
+    setTime(UNLOCK);
+    expect(() => planRelock({ wallet: user, view: viewAt(made.lockAddress, UNLOCK), unlockAt: AGAIN, feeAddress, now: UNLOCK })).toThrow(/Only the wallet/);
+    const byGiver = await send(user, [
+      getSetLockupInstruction({ stake: made.lockAddress, authority: user, unixTimestamp: AGAIN, epoch: 0n, custodian: CUSTODIAN_ADDRESS }),
+    ]);
+    expect(expectFailure(byGiver)).toMatch(MISSING_SIGNATURE);
+
+    expectOk((await relock(friend, made.lockAddress, AGAIN, UNLOCK)).result);
+    expect(viewAt(made.lockAddress, UNLOCK)).toMatchObject({ unlockAt: AGAIN, withdrawer: friend.address, custodianIsNobody: true, lockedNow: true });
+  });
+
+  it('locks a test lock for another day for free', async () => {
+    const first = testLockUnlockAt(NOW);
+    const { plan: made } = await lock({ amount: parseSol('0.01'), unlockAt: first });
+    setTime(first);
+    const second = testLockUnlockAt(first);
+    const { plan, result } = await relock(user, made.lockAddress, second, first);
+    expectOk(result);
+    expect(plan.fee).toBe(0n);
+    expect(balance(feeAddress)).toBe(0n);
+    expect(viewAt(made.lockAddress, first)).toMatchObject({ unlockAt: second, lockedNow: true, lockedAmount: parseSol('0.01') });
   });
 });
 

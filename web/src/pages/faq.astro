@@ -14,7 +14,7 @@ const FAQ: readonly FaqItem[] = [
   {
     question: 'Can I unlock early?',
     answer: [
-      `No. The Solana network checks the date on every withdrawal, and the date is fixed once the lock exists.`,
+      `No. The Solana network checks the date on every withdrawal, and until that date has passed nobody can change it.`,
       `Why that holds, field by field: <a href="/learn/can-you-unlock-solana-early">Can you unlock Solana early?</a>`,
     ],
   },
@@ -27,7 +27,7 @@ const FAQ: readonly FaqItem[] = [
   {
     question: 'What does it cost?',
     answer: [
-      `0.25% of the amount, at least 0.01 SOL, VAT included, paid in the same transaction. Test locks are free. On top come the Solana network fee (a fraction of a cent) and a rent deposit of about 0.0017 SOL, which stays in the lock and comes back when you withdraw.`,
+      `0.25% of the amount, at least 0.01 SOL, VAT included, paid in the same transaction. Test locks are free. On top come the Solana network fee (a fraction of a cent) and a rent deposit of about 0.0017 SOL, which stays in the lock and comes back when you withdraw. Locking an open lock again costs the same fee.`,
       `What the deposit is for: <a href="/learn/solana-rent-deposit">The rent deposit on a Solana lock, explained</a>.`,
     ],
   },
@@ -64,6 +64,20 @@ const FAQ: readonly FaqItem[] = [
     answer: [
       `The lock opens at the time you picked, usually 00:00 UTC. From then on you can withdraw everything, deposit included, in one step on My locks. The network's own clock can run a minute or two behind, so right at that moment a withdrawal may need a short wait.`,
       `Step by step, with and without SolLock: <a href="/learn/withdraw-solana-stake-account-after-lockup">How to withdraw from a Solana stake account after the lockup ends</a>.`,
+    ],
+  },
+  {
+    question: 'Can I lock it again after it opens?',
+    answer: [
+      `Yes. Once the date has passed, My locks shows Lock again next to Withdraw. You pick a new date and sign one transaction. The Solana stays in the same lock, and the network keeps it shut until the new date, with the same custodian that has no key.`,
+      `It costs the fee of a new lock, paid from your wallet: 0.25% of the amount in the lock, at least 0.01 SOL. Save the new recovery note, since the old one names the old date. While a lock is shut, nobody can move its date, in either direction.`,
+    ],
+  },
+  {
+    question: 'Do you send a reminder when my lock opens?',
+    answer: [
+      `No. SolLock has no email address of yours, so a message about your lock that claims to come from SolLock is fake.`,
+      `After you lock, and on My locks, Add to calendar saves a reminder for the unlock date in your own calendar. Nothing moves on that date by itself: the Solana waits in the lock until you withdraw it or lock it again.`,
     ],
   },
   {
@@ -111,7 +125,7 @@ const FAQ: readonly FaqItem[] = [
 
 <Base
   title="Solana time lock FAQ: early unlocks, lost keys, cost"
-  description="Answers about locking Solana with SolLock: lost keys, early unlocks, cost, taxes, gifts, test locks, what can go wrong, and what happens if this site goes away."
+  description="Answers about locking Solana with SolLock: lost keys, early unlocks, cost, taxes, gifts, test locks, locking again, and what happens if this site goes away."
   image="/og/faq.png"
   structured={[faqPage('/faq', FAQ)]}
 >

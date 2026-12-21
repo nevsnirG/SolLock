@@ -7,6 +7,7 @@ export * from './fee.ts';
 export * from './gift.ts';
 export * from './instructions.ts';
 export * from './money.ts';
+export * from './relock.ts';
 export * from './rpc.ts';
 export * from './seeds.ts';
 export * from './stakeAccount.ts';

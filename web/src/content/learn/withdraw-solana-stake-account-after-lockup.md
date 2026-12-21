@@ -3,7 +3,7 @@ title: "How to withdraw from a Solana stake account after the lockup ends"
 searchTitle: "How to withdraw from a Solana stake account after a lockup"
 description: "What to do on the unlock date: withdraw on My locks in one step, or with any Solana tool that handles stake accounts. The deposit comes back with it."
 published: 2026-11-09
-updated: 2026-11-10
+updated: 2026-12-21
 order: 13
 section: lock
 related: [how-to-lock-solana, solana-rent-deposit, verify-solana-lock-on-chain]
@@ -27,6 +27,12 @@ Until then the network refuses every withdrawal, whoever asks. [Can you unlock S
 Connect the wallet, and the page lists every lock that wallet can withdraw, read straight from the blockchain. Once the date has passed, each one shows a Withdraw button.
 
 Withdraw sends one transaction, which your wallet shows you before you approve it. It takes out the whole balance: the amount you locked plus the rent deposit, about 0.0017 SOL, which closes the account. The Solana lands in the same wallet, and the lock is gone from the list.
+
+## Or lock it again
+
+An open lock can stay where it is. Next to Withdraw, My locks shows Lock again: you pick a new date and sign one transaction, which sets that date on the same account. The Solana never passes through your wallet, and the network refuses every withdrawal again until the new date. The custodian stays the address nobody has a key for.
+
+It costs the fee of a new lock, 0.25% of the amount in the lock with a minimum of 0.01 SOL, paid from your wallet. Save the new recovery note, because the old one names the old date. Only the wallet that owns the lock can do this, and only once the date has passed.
 
 ## With any other tool
 

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { downloadText } from '../lib/download.ts';
 
 async function copy(text: string): Promise<boolean> {
   try {
@@ -8,15 +9,6 @@ async function copy(text: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-function download(text: string, filename: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
 /** Prints one part of the page by itself: the stylesheet hides everything else while `data-print` names the part. */
@@ -48,7 +40,7 @@ export function TextPanel({ text, filename, part, folded = false }: { text: stri
   return (
     <>
       <div className="copy-row">
-        <button type="button" className="btn small" onClick={() => download(text, filename)}>
+        <button type="button" className="btn small" onClick={() => downloadText(text, filename)}>
           Save as a text file
         </button>
         <button type="button" className="btn ghost small" onClick={() => printPart(part)}>

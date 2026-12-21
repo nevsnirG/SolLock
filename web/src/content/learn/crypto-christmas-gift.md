@@ -35,7 +35,7 @@ The cost is SolLock's fee of 0.25% of the amount, at least 0.01 SOL, plus a netw
 - **A birthday that counts.** Eighteen, twenty-one, thirty. For a child, see [Solana for your child](/learn/solana-gift-for-your-child).
 - **New Year's Day** of a year that means something to the two of you.
 
-The date cannot be changed afterwards, by anyone. The longer the lock, the more it matters that someone still has the wallet's recovery phrase when the day comes.
+Until that day the date cannot be changed, by anyone. The longer the lock, the more it matters that someone still has the wallet's recovery phrase when the day comes.
 
 ## What to put under the tree
 

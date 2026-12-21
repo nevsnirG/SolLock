@@ -4,10 +4,12 @@ import {
   getCompiledTransactionMessageDecoder,
   getTransactionDecoder,
   type Instruction,
+  unwrapOption,
 } from '@solana/kit';
 import {
   identifyStakeInstruction,
   parseInitializeInstruction,
+  parseSetLockupInstruction,
   parseWithdrawInstruction,
   STAKE_PROGRAM_ADDRESS,
   StakeInstruction,
@@ -68,4 +70,26 @@ export function readWithdrawal(wire: Uint8Array): { from: Address; to: Address; 
   if (!withdraw) throw new Error('Not a withdrawal');
   const { accounts, data } = parseWithdrawInstruction(withdraw as never);
   return { from: accounts.stake.address, to: accounts.recipient.address, lamports: data.args, signers: tx.signers };
+}
+
+/** A relock, read from the wire: which account gets which lockup, who signs, and every payment next to it. */
+export function readRelock(wire: Uint8Array) {
+  const tx = readTransaction(wire);
+  const setLockup = tx.instructions.find((ix) => isStake(ix, StakeInstruction.SetLockup));
+  if (!setLockup) throw new Error('Not a relock');
+  const { accounts, data } = parseSetLockupInstruction(setLockup as never);
+  const transfers = tx.instructions.filter((ix) => isSystem(ix, SystemInstruction.TransferSol)).map((ix) => parseTransferSolInstruction(ix as never));
+  const memo = tx.instructions.find((ix) => ix.programAddress === MEMO_PROGRAM);
+  return {
+    feePayer: tx.feePayer,
+    signers: tx.signers,
+    stakeInstructions: tx.instructions.filter((ix) => ix.programAddress === STAKE_PROGRAM_ADDRESS).length,
+    lock: accounts.stake.address,
+    authority: accounts.authority.address,
+    unlockAt: unwrapOption(data.unixTimestamp),
+    epoch: unwrapOption(data.epoch),
+    custodian: unwrapOption(data.custodian),
+    payments: transfers.map((t) => ({ from: t.accounts.source.address, to: t.accounts.destination.address, lamports: t.data.amount })),
+    memo: memo ? new TextDecoder().decode(memo.data) : null,
+  };
 }

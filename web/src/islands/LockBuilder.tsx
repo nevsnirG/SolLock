@@ -1,7 +1,7 @@
 import { accountExists, nowSeconds } from '@sollock/core';
 import { type ReactNode, type RefObject, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { FEE_ADDRESS } from '../config.ts';
-import { type Confirmations, NO_CONFIRMATIONS, signBlockers, termsKey } from '../lib/confirm.ts';
+import { type Confirmations, signBlockers, termsKey } from '../lib/confirm.ts';
 import { type Draft, type DraftInput, draftLock, EMPTY_INPUT, withNetworkGiftProblem } from '../lib/draft.ts';
 import { finishLock, type LockResult, type PreparedLock, prepareLock } from '../lib/lockFlow.ts';
 import type { LockPreview } from '../lib/preview.ts';
@@ -11,7 +11,7 @@ import { problemShownInline, type Step, startFromQuery, stepAfter, stepBefore, s
 import { AmountStep } from './AmountStep.tsx';
 import { ConfirmStep } from './ConfirmStep.tsx';
 import { DateStep } from './DateStep.tsx';
-import { useBalance, useCurrency, useFreeSeed, useGiftCheck, useLockPreview, useNow, usePrice, useRent } from './hooks.ts';
+import { useBalance, useConfirmations, useCurrency, useFreeSeed, useGiftCheck, useLockPreview, useNow, usePrice, useRent } from './hooks.ts';
 import { StepNav, StepProgress } from './StepNavigation.tsx';
 import { Success } from './Success.tsx';
 import { type SiteWallet, useSiteWallet, WalletChrome, WalletProvider } from './wallet.tsx';
@@ -198,18 +198,6 @@ function useFocusQuestionOnChange(flowRef: RefObject<HTMLDivElement | null>, ste
     flowRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     flowRef.current?.querySelector<HTMLElement>('.step-q')?.focus({ preventScroll: true });
   }, [step]);
-}
-
-function useConfirmations(terms: string) {
-  const [confirmations, setConfirmations] = useState<Confirmations>(NO_CONFIRMATIONS);
-  const [confirmedTerms, setConfirmedTerms] = useState(terms);
-  if (confirmedTerms !== terms) {
-    setConfirmedTerms(terms);
-    setConfirmations(NO_CONFIRMATIONS);
-  }
-  const updateConfirmations = useCallback((next: Partial<Confirmations>) => setConfirmations((previous) => ({ ...previous, ...next })), []);
-  const resetConfirmations = useCallback(() => setConfirmations(NO_CONFIRMATIONS), []);
-  return { confirmations, updateConfirmations, resetConfirmations };
 }
 
 function useSuccessView(shown: boolean) {

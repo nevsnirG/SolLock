@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 
 <Base
   title="My locks: see and withdraw your Solana locks"
-  description="See the Solana locks you made and the ones given to you, read straight from the blockchain, and withdraw them from their unlock date."
+  description="See the Solana locks you made and the ones given to you, read straight from the blockchain. From the unlock date, withdraw them or lock them again."
 >
   <section class="page-intro">
     <h1>My locks</h1>
@@ -35,6 +35,14 @@ import Base from '../layouts/Base.astro';
         <strong>From the date, withdrawing is one step.</strong> You approve it in your wallet, and everything in the lock comes back, the rent
         deposit included. Before the date the network refuses every withdrawal.{' '}
         <a href="/learn/withdraw-solana-stake-account-after-lockup">How to withdraw after the lockup ends</a>
+      </li>
+      <li>
+        <strong>An open lock can be locked again.</strong> Lock again sets a new date on the same lock, so the Solana never passes through
+        your wallet. It costs the fee of a new lock, paid from your wallet, and the network keeps the lock shut until the new date.
+      </li>
+      <li>
+        <strong>A reminder goes in your own calendar.</strong> Add to calendar on a lock saves a calendar file for the day it opens. It is
+        made in your browser, so SolLock needs no email address from you.
       </li>
       <li>
         <strong>A lock can be found by its address.</strong> The recovery note you got with a lock names its address. Paste it into the

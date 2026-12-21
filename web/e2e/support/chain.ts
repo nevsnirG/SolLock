@@ -4,8 +4,17 @@ import {
   getBase64Decoder,
   getBase64Encoder,
   type Instruction,
+  unwrapOption,
 } from '@solana/kit';
-import { getStakeStateAccountEncoder, parseInitializeInstruction, parseWithdrawInstruction, STAKE_PROGRAM_ADDRESS, StakeInstruction } from '@solana-program/stake';
+import {
+  getStakeStateAccountDecoder,
+  getStakeStateAccountEncoder,
+  parseInitializeInstruction,
+  parseSetLockupInstruction,
+  parseWithdrawInstruction,
+  STAKE_PROGRAM_ADDRESS,
+  StakeInstruction,
+} from '@solana-program/stake';
 import { parseCreateAccountWithSeedInstruction, parseTransferSolInstruction, SystemInstruction } from '@solana-program/system';
 import { parseRequest } from '../../../worker/src/rules.ts';
 import { isStake, isSystem, readTransaction } from './decode.ts';
@@ -16,6 +25,8 @@ const STAKE_ACCOUNT_SPACE = 200;
 const CLOCK_SYSVAR = 'SysvarC1ock11111111111111111111111111111111';
 const SYSVAR_OWNER = 'Sysvar1111111111111111111111111111111111111' as Address;
 const LOCKUP_IN_FORCE = { InstructionError: [1, { Custom: 1 }] };
+/** What the stake program answers when a lockup that is still in force is changed without its custodian. */
+const CUSTODIAN_MUST_SIGN = { InstructionError: [1, 'MissingRequiredSignature'] };
 
 interface Account {
   lamports: bigint;
@@ -71,8 +82,7 @@ export class FakeChain {
 
   execute(wire: Uint8Array, signature: string) {
     const { instructions } = readTransaction(wire);
-    const lockupError = this.lockupProblem(instructions);
-    if (lockupError) throw new Error('The network refused it: the lockup is still in force.');
+    if (this.lockupProblem(instructions)) throw new Error('The network refused it: the lockup is still in force.');
     for (const ix of instructions) this.apply(ix);
     this.confirmed.add(signature);
   }
@@ -107,16 +117,20 @@ export class FakeChain {
 
   private simulate(base64: string) {
     const { instructions } = readTransaction(new Uint8Array(getBase64Encoder().encode(base64)));
-    const err = this.lockupProblem(instructions) ? LOCKUP_IN_FORCE : null;
-    return { err, logs: ['Program log: test run'], unitsConsumed: 14_000, accounts: null, returnData: null };
+    return { err: this.lockupProblem(instructions), logs: ['Program log: test run'], unitsConsumed: 14_000, accounts: null, returnData: null };
   }
 
-  private lockupProblem(instructions: readonly Instruction[]): boolean {
-    return instructions.some((ix) => {
-      if (!isStake(ix, StakeInstruction.Withdraw)) return false;
-      const lock = this.accounts.get(parseWithdrawInstruction(ix as never).accounts.stake.address);
+  /** Before its date a lock lets nothing out, and takes no new date from anyone but its custodian. */
+  private lockupProblem(instructions: readonly Instruction[]): unknown {
+    const inForce = (address: Address) => {
+      const lock = this.accounts.get(address);
       return lock !== undefined && unlockTimeOf(lock.data) > this.clock;
-    });
+    };
+    for (const ix of instructions) {
+      if (isStake(ix, StakeInstruction.Withdraw) && inForce(parseWithdrawInstruction(ix as never).accounts.stake.address)) return LOCKUP_IN_FORCE;
+      if (isStake(ix, StakeInstruction.SetLockup) && inForce(parseSetLockupInstruction(ix as never).accounts.stake.address)) return CUSTODIAN_MUST_SIGN;
+    }
+    return null;
   }
 
   private apply(ix: Instruction) {
@@ -133,6 +147,21 @@ export class FakeChain {
       const { accounts, data } = parseInitializeInstruction(ix as never);
       const account = this.accounts.get(accounts.stake.address)!;
       account.data = stakeAccountData(data.arg0.staker, data.arg0.withdrawer, data.arg1.unixTimestamp, data.arg1.custodian);
+    }
+    if (isStake(ix, StakeInstruction.SetLockup)) {
+      const { accounts, data } = parseSetLockupInstruction(ix as never);
+      const account = this.accounts.get(accounts.stake.address)!;
+      const { state } = getStakeStateAccountDecoder().decode(account.data);
+      if (state.__kind !== 'Initialized') throw new Error('The fake chain only sets the lockup of an unstaked lock.');
+      const { authorized, lockup } = state.fields[0];
+      if (accounts.authority.address !== authorized.withdrawer) throw new Error('The network refused it: only the withdraw authority may set a new lockup.');
+      account.data = stakeAccountData(
+        authorized.staker,
+        authorized.withdrawer,
+        unwrapOption(data.unixTimestamp) ?? lockup.unixTimestamp,
+        unwrapOption(data.custodian) ?? lockup.custodian,
+        unwrapOption(data.epoch) ?? lockup.epoch,
+      );
     }
     if (isStake(ix, StakeInstruction.Withdraw)) {
       const { accounts, data } = parseWithdrawInstruction(ix as never);
@@ -185,13 +214,13 @@ function matches(data: Uint8Array, filter: Filter): boolean {
   return wanted.every((byte, i) => data[filter.memcmp.offset + i] === byte);
 }
 
-function stakeAccountData(staker: Address, withdrawer: Address, unlockAt: bigint, custodian: Address = CUSTODIAN): Uint8Array {
+function stakeAccountData(staker: Address, withdrawer: Address, unlockAt: bigint, custodian: Address = CUSTODIAN, epoch = 0n): Uint8Array {
   const data = new Uint8Array(STAKE_ACCOUNT_SPACE);
   data.set(
     getStakeStateAccountEncoder().encode({
       state: {
         __kind: 'Initialized',
-        fields: [{ rentExemptReserve: LOCK_RENT, authorized: { staker, withdrawer }, lockup: { unixTimestamp: unlockAt, epoch: 0n, custodian } }],
+        fields: [{ rentExemptReserve: LOCK_RENT, authorized: { staker, withdrawer }, lockup: { unixTimestamp: unlockAt, epoch, custodian } }],
       },
     }),
   );

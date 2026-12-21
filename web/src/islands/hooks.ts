@@ -1,6 +1,7 @@
 import type { Address } from '@solana/kit';
 import { type Currency, fetchGiftAccount, fetchLockRent, findFreeSeed, giftAccountProblem, giftAccountWarnings, nowSeconds, type UnixSeconds } from '@sollock/core';
 import { type DependencyList, useCallback, useEffect, useState } from 'react';
+import { type Confirmations, NO_CONFIRMATIONS } from '../lib/confirm.ts';
 import { KNOWN_LOCK_RENT } from '../lib/costs.ts';
 import type { Draft } from '../lib/draft.ts';
 import { browserStorage, initialCurrency, isPrice, type Price, saveCurrency } from '../lib/money.ts';
@@ -113,6 +114,19 @@ export function useBalance(address: Address | null): { balance: bigint | null; r
   const load = address ? () => siteRpc().getBalance(address, { commitment: 'confirmed' }).send().then(({ value }) => value) : null;
   const balance = useAsync(load, [address, refreshCount], null);
   return { balance, refresh: useCallback(() => setRefreshCount((count) => count + 1), []) };
+}
+
+/** The safeguards a signer ticks and types. They start over whenever `terms` changes, so a consent never carries to other terms. */
+export function useConfirmations(terms: string) {
+  const [confirmations, setConfirmations] = useState<Confirmations>(NO_CONFIRMATIONS);
+  const [confirmedTerms, setConfirmedTerms] = useState(terms);
+  if (confirmedTerms !== terms) {
+    setConfirmedTerms(terms);
+    setConfirmations(NO_CONFIRMATIONS);
+  }
+  const updateConfirmations = useCallback((next: Partial<Confirmations>) => setConfirmations((previous) => ({ ...previous, ...next })), []);
+  const resetConfirmations = useCallback(() => setConfirmations(NO_CONFIRMATIONS), []);
+  return { confirmations, updateConfirmations, resetConfirmations };
 }
 
 export function useLockPreview(draft: Draft, ctx: PreviewContext): LockPreview | null {

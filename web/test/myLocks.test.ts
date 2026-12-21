@@ -1,7 +1,7 @@
 import { type Address, generateKeyPairSigner } from '@solana/kit';
 import { type LockView, lockViewAt, type SeededLock } from '@sollock/core';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { lockAction, mergeLocks } from '../src/lib/myLocks.ts';
+import { lockAction, lockCalendarFacts, mergeLocks } from '../src/lib/myLocks.ts';
 
 let me: Address;
 let friend: Address;
@@ -53,5 +53,25 @@ describe('a lock opening while the page is open', () => {
     expect(lockViewAt(v, 1_000n)).toMatchObject({ lockedNow: false, canWithdraw: true });
     expect(lockViewAt({ ...v, lockupEpoch: 5n }, 2_000n)).toMatchObject({ lockedNow: true });
     expect(lockViewAt({ ...v, state: 'staked', mustDeactivate: true }, 2_000n).canWithdraw).toBe(false);
+  });
+});
+
+describe('the calendar reminder of a lock on the list', () => {
+  const plain = (extra: Partial<LockView> = {}) => view(0, me, 2_000n, { custodianIsNobody: true, lockupEpoch: 0n, ...extra });
+  const row = (v: LockView, extra: { withdrawableByYou?: boolean; givenByYou?: boolean } = {}) => ({ view: v, withdrawableByYou: true, givenByYou: false, ...extra });
+
+  it('is offered for a lock that is still shut, for the day it opens', () => {
+    expect(lockCalendarFacts(row(plain()), 'mainnet')).toEqual({ lock: addrs[0], unlockAt: 2_000n, withdrawer: me, role: 'owner', cluster: 'mainnet' });
+  });
+
+  it('speaks to the giver of a gift, and to anyone else who looks a lock up', () => {
+    expect(lockCalendarFacts(row(view(1, friend, 2_000n, { custodianIsNobody: true }), { withdrawableByYou: false, givenByYou: true }), 'devnet')?.role).toBe('giver');
+    expect(lockCalendarFacts(row(view(1, friend, 2_000n, { custodianIsNobody: true }), { withdrawableByYou: false }), 'devnet')?.role).toBe('other');
+  });
+
+  it('is not offered once the lock is open, or when its date is not certain', () => {
+    expect(lockCalendarFacts(row(plain({ lockedNow: false, canWithdraw: true })), 'mainnet')).toBeNull();
+    expect(lockCalendarFacts(row(plain({ custodianIsNobody: false })), 'mainnet')).toBeNull();
+    expect(lockCalendarFacts(row(plain({ lockupEpoch: 900n })), 'mainnet')).toBeNull();
   });
 });

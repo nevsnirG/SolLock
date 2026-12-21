@@ -358,6 +358,25 @@ test.describe('after locking', () => {
     await expect(heading(page, 'How much Solana do you want to lock?')).toBeVisible();
   });
 
+  test('offers a reminder for the calendar, as a file or in Google Calendar', async ({ page, wallet, offSiteRequests }) => {
+    await lockTestSol(page);
+    expect(wallet.sent).toHaveLength(1);
+    await expect(page.getByText('A reminder for the day it opens, kept in your own calendar.')).toBeVisible();
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Add to calendar' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('sollock-opens-2026-11-02.ics');
+    const text = (await readFile((await file.path())!, 'utf8')).replace(/\r\n /g, '');
+    expect(text).toContain('DTSTART:20261102T150000Z');
+    expect(text).toContain('SUMMARY:SolLock: your Solana lock opens (devnet test)');
+
+    const google = new URL((await page.getByRole('link', { name: 'Add to Google Calendar' }).getAttribute('href'))!);
+    expect(google.origin + google.pathname).toBe('https://calendar.google.com/calendar/render');
+    expect(google.searchParams.get('dates')).toBe('20261102T150000Z/20261102T153000Z');
+    expect(offSiteRequests).toEqual([]);
+  });
+
   test('shows the lock as a card, which prints by itself with how to take the lock out', async ({ page, wallet }) => {
     await lockTestSol(page);
     const lock = readLock(wallet.sent[0]!);

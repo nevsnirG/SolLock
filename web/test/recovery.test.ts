@@ -117,6 +117,17 @@ describe('the receipt', () => {
     expect(receipt).toContain('Fee            0.01 SOL');
   });
 
+  it('names the service for a lock that was locked again, from the few facts a relock has', () => {
+    const lock = address('J25CTTarrkbvpzX2W8yhmq85ybb9XFY2Ki33D1bdHD1c');
+    const relocked = { plan: { fee: 250_000_000n, vat: 43_388_430n, unlockAt: newYearsDayUnlockAt(2037), lockAddress: lock }, lockedAt: NOW, signature: SIG, cluster: 'mainnet' as const, again: true };
+    const receipt = receiptText(relocked, BUSINESS);
+    expect(receipt).toContain('Service        Locking a time lock again on Solana mainnet, opening 1 Jan 2037');
+    expect(receipt).toContain(`Lock           ${lock}`);
+    expect(receipt).toContain('Fee            0.25 SOL');
+    expect(receipt).toContain('of which VAT 0.04338843 SOL (21%)');
+    expect(receiptText({ ...relocked, plan: { ...relocked.plan, fee: 0n, vat: 0n } }, BUSINESS)).toBeNull();
+  });
+
   it('is left out for a free test lock', async () => {
     expect(receiptText(await facts({ test: true }), BUSINESS)).toBeNull();
   });

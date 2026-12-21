@@ -6,6 +6,7 @@ import {
   getUtf8Decoder,
   type Instruction,
   type ReadonlyUint8Array,
+  unwrapOption,
 } from '@solana/kit';
 import {
   ComputeBudgetInstruction,
@@ -17,6 +18,7 @@ import {
   identifyStakeInstruction,
   parseDeactivateInstruction,
   parseInitializeInstruction,
+  parseSetLockupInstruction,
   parseWithdrawInstruction,
   StakeInstruction,
 } from '@solana-program/stake';
@@ -203,6 +205,28 @@ function decodeStake(ix: FullInstruction, ctx: DecodeContext): DecodedInstructio
           field('to', accounts.recipient.address, addressNote(accounts.recipient.address, ctx)),
           field('withdraw authority', accounts.withdrawAuthority.address, addressNote(accounts.withdrawAuthority.address, ctx)),
           lamportsField('lamports', data.args),
+        ],
+      };
+    }
+    case StakeInstruction.SetLockup: {
+      const { accounts, data } = parseSetLockupInstruction(ix);
+      const unixTimestamp = unwrapOption(data.unixTimestamp);
+      const epoch = unwrapOption(data.epoch);
+      const custodian = unwrapOption(data.custodian);
+      const ours = custodian === CUSTODIAN_ADDRESS;
+      const notSet = (label: string) => field(label, 'not set', 'stays as it is');
+      return {
+        program,
+        name: 'SetLockup',
+        why: 'Sets a new date on a lock that has opened. This locks it again; nothing moves in or out of it.',
+        fields: [
+          field('stake account', accounts.stake.address),
+          field('authority', accounts.authority.address, addressNote(accounts.authority.address, ctx)),
+          unixTimestamp === null ? notSet('lockup.unix_timestamp') : field('lockup.unix_timestamp', unixTimestamp.toString(), formatUtc(unixTimestamp)),
+          epoch === null ? notSet('lockup.epoch') : field('lockup.epoch', epoch.toString(), epoch === 0n ? 'date only' : 'also waits for this epoch', epoch !== 0n),
+          custodian === null
+            ? notSet('lockup.custodian')
+            : field('lockup.custodian', custodian, ours ? 'off-curve, nobody has a key' : 'this address could unlock it early', !ours),
         ],
       };
     }

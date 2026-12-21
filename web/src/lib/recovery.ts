@@ -109,16 +109,26 @@ export interface Seller {
   vat: string | null;
 }
 
-export function receiptText(facts: LockedFacts, seller: Seller, feeFiatValue?: string): string | null {
+/** What a receipt needs: the fee, what it was for and the transaction that paid it. `again` marks a lock that got a new date. */
+export interface ReceiptFacts {
+  plan: { fee: bigint; vat: bigint; unlockAt: UnixSeconds; lockAddress: Address };
+  lockedAt: UnixSeconds;
+  signature: Signature;
+  cluster: Cluster;
+  again?: boolean;
+}
+
+export function receiptText(facts: ReceiptFacts, seller: Seller, feeFiatValue?: string): string | null {
   const { plan } = facts;
   if (plan.fee === 0n) return null;
+  const service = facts.again ? 'Locking a time lock again' : 'A time lock';
   return [
     'RECEIPT',
     `SolLock, ${seller.tradeName}, ${seller.place}`,
     ...registrationLine(seller),
     '',
     `Date           ${dayUtc(facts.lockedAt)}`,
-    `Service        A time lock on Solana ${facts.cluster}, opening ${unlockLabel(plan.unlockAt)}`,
+    `Service        ${service} on Solana ${facts.cluster}, opening ${unlockLabel(plan.unlockAt)}`,
     `Lock           ${plan.lockAddress}`,
     `Fee            ${formatSol(plan.fee)} SOL`,
     `  of which VAT ${formatSol(plan.vat)} SOL (21%)`,

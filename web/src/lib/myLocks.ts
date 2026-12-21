@@ -1,5 +1,7 @@
 import type { Address } from '@solana/kit';
-import { isLockAccount, type LockView, type SeededLock, type UnixSeconds, type UnlockAction } from '@sollock/core';
+import { isLockAccount, isPlainLock, type LockView, type SeededLock, type UnixSeconds, type UnlockAction } from '@sollock/core';
+import type { Cluster } from '../config.ts';
+import type { CalendarFacts } from './calendar.ts';
 import { unlockLabel } from './dates.ts';
 import { shortAddress } from './draft.ts';
 import { durationText } from './duration.ts';
@@ -43,4 +45,12 @@ export function lockCardWhen(view: LockView, now: UnixSeconds): string {
   if (view.unlockAt === undefined) return 'No unlock date';
   const date = unlockLabel(view.unlockAt);
   return view.lockedNow ? `Opens on ${date}, in ${durationText(now, view.unlockAt)}` : `Opened on ${date}`;
+}
+
+/** A calendar reminder only for a lock that is still shut and that nobody can open early: the date is then certain. */
+export function lockCalendarFacts(row: LockRow, cluster: Cluster): CalendarFacts | null {
+  const { view } = row;
+  if (!view.lockedNow || view.unlockAt === undefined || !view.withdrawer || !isPlainLock(view)) return null;
+  const role = row.withdrawableByYou ? 'owner' : row.givenByYou ? 'giver' : 'other';
+  return { lock: view.address, unlockAt: view.unlockAt, withdrawer: view.withdrawer, role, cluster };
 }

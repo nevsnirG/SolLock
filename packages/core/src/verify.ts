@@ -58,8 +58,8 @@ export async function verifyLockInstructions(instructions: readonly Instruction[
   const memo = tail.at(-1) as FullInstruction;
   checkCreate(create, expected, address, seed, problems);
   checkInitialize(init, expected, address, problems);
-  if (fee > 0n) checkFee(tail[0] as FullInstruction, expected, fee, problems);
-  checkMemo(memo, problems);
+  if (fee > 0n) checkFeeTransfer(tail[0] as FullInstruction, expected, fee, problems, 3);
+  checkLockMemo(memo, problems);
   return problems;
 }
 
@@ -116,14 +116,15 @@ function checkInitialize(ix: FullInstruction, expected: LockExpectation, address
   }
 }
 
-function checkFee(ix: FullInstruction, expected: LockExpectation, fee: bigint, problems: string[]) {
+/** `position` is where the transfer sits among the instructions, counted from 1 and without the compute-unit limit. */
+export function checkFeeTransfer(ix: FullInstruction, expected: { funder: Address; feeAddress: Address }, fee: bigint, problems: string[], position: number) {
   if (ix.programAddress !== SYSTEM_PROGRAM_ADDRESS) {
-    problems.push('Instruction 3 should be the fee transfer.');
+    problems.push(`Instruction ${position} should be the fee transfer.`);
     return;
   }
   try {
     if (identifySystemInstruction(ix) !== SystemInstruction.TransferSol) {
-      problems.push('Instruction 3 is not a transfer.');
+      problems.push(`Instruction ${position} is not a transfer.`);
       return;
     }
     const { accounts, data } = parseTransferSolInstruction(ix);
@@ -131,11 +132,11 @@ function checkFee(ix: FullInstruction, expected: LockExpectation, fee: bigint, p
     if (accounts.destination.address !== expected.feeAddress) problems.push(`The fee goes to ${accounts.destination.address}, not our fee address.`);
     if (data.amount !== fee) problems.push(`The fee should be ${fee} lamports, not ${data.amount}.`);
   } catch {
-    problems.push('Instruction 3 could not be read.');
+    problems.push(`Instruction ${position} could not be read.`);
   }
 }
 
-function checkMemo(ix: FullInstruction, problems: string[]) {
+export function checkLockMemo(ix: FullInstruction, problems: string[]) {
   if (ix.programAddress !== MEMO_PROGRAM_ADDRESS) {
     problems.push('The last instruction should be the memo, on the classic Memo program.');
     return;
