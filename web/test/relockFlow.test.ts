@@ -251,6 +251,12 @@ describe('preparing a relock', () => {
     chain.simulationErr = { InstructionError: [1, { Custom: 1 }] };
     await expect(prepareRelock(lock, AGAIN, ctx(signer))).rejects.toThrow(/refused this lock in a test run/);
   });
+
+  it('says so when the network is paying out staking rewards', async () => {
+    const { lock, signer } = await openLock();
+    chain.simulationErr = { InstructionError: [1, { Custom: 16 }] };
+    await expect(prepareRelock(lock, AGAIN, ctx(signer))).rejects.toThrow(/paying out staking rewards.* Try again in a few minutes\.$/);
+  });
 });
 
 describe('finishing a relock', () => {

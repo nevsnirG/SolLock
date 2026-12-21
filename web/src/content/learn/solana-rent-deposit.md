@@ -1,14 +1,15 @@
 ---
 title: "The rent deposit on a Solana lock, explained"
-searchTitle: "The 0.0017 SOL rent deposit on a Solana stake account"
-description: "Why every Solana lock holds a little more than you locked: the network's minimum balance of about 0.0017 SOL, which comes back when you withdraw."
+searchTitle: "The 0.0008 SOL rent deposit on a Solana stake account"
+description: "Why every Solana lock holds a little more than you locked: the network's minimum balance of about 0.0008 SOL, which comes back when you withdraw."
 published: 2026-11-09
+updated: 2026-12-21
 order: 21
 section: details
 related: [withdraw-solana-stake-account-after-lockup, verify-solana-lock-on-chain, how-to-lock-solana]
 ---
 
-Lock 1 SOL and the lock account holds a little more than 1 SOL. The difference, about 0.0017 SOL, is the rent deposit. It is not a fee, it goes to nobody, and it comes back to you when you withdraw. Here is what it is and why it is there.
+Lock 1 SOL and the lock account holds a little more than 1 SOL. The difference, about 0.0008 SOL, is the rent deposit. It is not a fee, it goes to nobody, and it comes back to you when you withdraw. Here is what it is and why it is there.
 
 ## What rent is on Solana
 
@@ -18,7 +19,7 @@ The minimum is a rule of the network, not of SolLock, and it is the same for eve
 
 ## How much it is for a lock
 
-A stake account, the kind of account a lock is, takes 200 bytes. The minimum balance for 200 bytes is about 0.0017 SOL at today's network settings, and the lock page asks the network for the exact figure when it builds your lock. It has only ever gone down: under an earlier rule the same account needed about 0.0023 SOL, and SolLock refuses to build a lock if the network ever reports more than that.
+A stake account, the kind of account a lock is, takes 200 bytes. The minimum balance for 200 bytes is about 0.0008 SOL in December 2026, and the lock page asks the network for the exact figure when it builds your lock. The network has lowered it more than once: the same account once needed about 0.0023 SOL, and SolLock refuses to build a lock if the network ever reports more than that.
 
 The deposit is the same whether you lock 0.01 SOL or 1,000 SOL.
 

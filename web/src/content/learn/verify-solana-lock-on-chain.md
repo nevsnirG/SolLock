@@ -3,6 +3,7 @@ title: "How to check a Solana lock on the blockchain"
 searchTitle: "How to check a Solana (SOL) lock on the blockchain"
 description: "How to verify a Solana lock on a block explorer: the owner program, the unlock date, the withdraw authority and the custodian, and what each should say."
 published: 2026-11-03
+updated: 2026-12-21
 order: 12
 section: lock
 related: [solana-stake-account-lockup, can-you-unlock-solana-early, withdraw-solana-stake-account-after-lockup]
@@ -32,7 +33,7 @@ Open the address on a block explorer such as [Solana Explorer](https://explorer.
 
 **Stake authority.** May delegate the balance and nothing more. It gives nobody the right to withdraw. On a SolLock lock it is the same wallet as the withdraw authority.
 
-**Balance and delegation.** The balance is the amount you locked plus a rent deposit of about 0.0017 SOL, which comes back when you withdraw. The fee went to SolLock in the same transaction and is not in the account. The account should show no delegation: a SolLock lock is not staked.
+**Balance and delegation.** The balance is the amount you locked plus a rent deposit of about 0.0008 SOL, which comes back when you withdraw. The fee went to SolLock in the same transaction and is not in the account. The account should show no delegation: a SolLock lock is not staked.
 
 ## A SolLock lock at a glance
 

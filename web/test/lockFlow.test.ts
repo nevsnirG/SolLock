@@ -164,6 +164,17 @@ describe('preparing a lock', () => {
     expect(error.logs).toEqual(['Program log: account already in use']);
   });
 
+  it('says so when the network is paying out staking rewards and refuses every stake instruction', async () => {
+    chain.simulation = { err: { InstructionError: [2, { Custom: 16 }] }, unitsConsumed: 3_000, logs: ['Program log: custom program error: 0x10'] };
+    const signer = await walletSigner();
+    const error = await prepareLock(draftLock(base, { now: NOW, feeAddress: FEE }), { rpc, signer, feeAddress: FEE, now: NOW }).catch((e) => e);
+    expect(error).toBeInstanceOf(FlowError);
+    expect(error.message).toBe(
+      'The network refused this lock in a test run, so nothing was sent. The network is paying out staking rewards, as it does for a few minutes at the start of every epoch, and until it is done it refuses every change to a lock. Try again in a few minutes.',
+    );
+    expect(sent).toBe(0);
+  });
+
   it('refuses a draft that still has problems', async () => {
     const signer = await walletSigner();
     await expect(

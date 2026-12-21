@@ -3,7 +3,7 @@ title: "Solana for your child: a gift that opens on their 18th birthday"
 searchTitle: "Solana (SOL) for your child: a gift that opens at 18"
 description: "How to give a child Solana they can only touch on a date you pick, such as their 18th birthday: the wallet, the lock, and what to hand over on the day."
 published: 2026-11-09
-updated: 2026-11-10
+updated: 2026-12-21
 order: 16
 section: gifts
 related: [give-solana-as-a-gift, crypto-christmas-gift, solana-time-lock-risks]
@@ -43,7 +43,7 @@ If you want to be sure the gift is where you think it is, [check the lock on cha
 
 - **Whose wallet?** If you would rather lock in your own wallet and hand over the wallet itself later, that works too. The lock is then in your name until the day, and the handover is the recovery phrase. A separate wallet for the child makes the gift final from day one, which is often the point.
 - **What date?** Eighteen is common, but any date up to the end of 2076 works. Past ten years, SolLock asks who will still have the recovery phrase then. Take that question seriously: a lock for a newborn runs longer than most people keep a password. What to put next to a lock that waits that long is in [A time capsule for your crypto](/learn/crypto-time-capsule).
-- **How much?** Only Solana you would not need back, whatever the price does. The fee is 0.25% with a minimum of 0.01 SOL, paid once in the same transaction, and about 0.0017 SOL stays in the account as a [deposit](/learn/solana-rent-deposit) that comes back on withdrawal.
+- **How much?** Only Solana you would not need back, whatever the price does. The fee is 0.25% with a minimum of 0.01 SOL, paid once in the same transaction, and about 0.0008 SOL stays in the account as a [deposit](/learn/solana-rent-deposit) that comes back on withdrawal.
 - **Tax.** A gift may count for gift tax where you live, and the child owns the Solana from the start. The rules differ by country. This is not tax advice.
 
 A wallet has no age check, so nothing stops you from making one for a child. That also means the responsibility is yours until they take it over. Hand over the phrase and the recovery note as carefully as you stored them, and the gift arrives whole on the day you chose.

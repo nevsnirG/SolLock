@@ -192,7 +192,7 @@ const IDLE: SigningPhase = { kind: 'idle' };
 function finishedMessage(result: UnlockResult): string {
   return result.action === 'withdraw'
     ? `Withdrawn: ${formatSol(result.withdrawn)} SOL is back in your wallet, rent deposit included.`
-    : 'Deactivated. You can withdraw once the network has finished cooling it down, usually within a few days.';
+    : "Deactivated. You can withdraw when the network's current epoch ends, usually within about a day.";
 }
 
 function useUnlockActions(wallet: SiteWallet, onChanged: () => void) {

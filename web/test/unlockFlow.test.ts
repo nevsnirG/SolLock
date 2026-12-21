@@ -149,6 +149,16 @@ describe('withdrawing a lock', () => {
     await expect(prepareUnlock('withdraw', lock, { rpc, signer })).rejects.toThrow(/network's clock has not reached the unlock time yet/);
   });
 
+  it('says so when the network is paying out staking rewards', async () => {
+    const lock = (await generateKeyPairSigner()).address;
+    const signer = await wallet(lock);
+    accounts.set(lock, { withdrawer: signer.address, unlockAt: NOW - 60, lamports: 10_000_000 + RENT });
+    simulationErr = { InstructionError: [1, { Custom: 16 }] };
+    await expect(prepareUnlock('withdraw', lock, { rpc, signer })).rejects.toThrow(
+      /^The network refused this withdrawal in a test run, so nothing was sent\. The network is paying out staking rewards.* Try again in a few minutes\.$/,
+    );
+  });
+
   it('reports a confirmed withdraw that did not take', async () => {
     const lock = (await generateKeyPairSigner()).address;
     const signer = await wallet(); // its "send" changes nothing

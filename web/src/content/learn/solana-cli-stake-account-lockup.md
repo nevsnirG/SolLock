@@ -3,6 +3,7 @@ title: "How to make a locked stake account with the Solana command line"
 searchTitle: "Solana CLI: create a stake account with a lockup date"
 description: "Lock Solana without any website: one create-stake-account command with a lockup date and a custodian. What each option does, and how to check the result."
 published: 2026-11-10
+updated: 2026-12-21
 order: 14
 section: lock
 related: [solana-stake-account-lockup, verify-solana-lock-on-chain, withdraw-solana-stake-account-after-lockup]
@@ -33,7 +34,7 @@ solana create-stake-account lock-account.json 5 \
 What each part does:
 
 - **`lock-account.json`** is a new keypair whose only job is to give the account an address. Once the account exists the keypair has no say over it, and you can delete the file. Write down the address it printed: that is the address of your lock.
-- **`5`** is the amount that goes into the account, in SOL. It includes the deposit of about 0.0017 SOL that every stake account holds, and all of it comes back when you withdraw. [The rent deposit on a Solana lock, explained](/learn/solana-rent-deposit) has the details.
+- **`5`** is the amount that goes into the account, in SOL. It includes the deposit of about 0.0008 SOL that every stake account holds, and all of it comes back when you withdraw. [The rent deposit on a Solana lock, explained](/learn/solana-rent-deposit) has the details.
 - **`--lockup-date`** is the moment the lock opens, written as a date and time with a time zone. The `Z` means UTC.
 - **`--custodian`** names the one address whose signature could lift the lock early or move the date. The address above is the one every SolLock lock uses: 32 bytes that are not a point on the curve wallets use, so no key for it can exist. [The custodian page](/custodian) shows how it is made and lets you redo the calculation. Anyone may use it, and using it involves SolLock in no way. If you name an address of your own here, the lock is only as firm as your resolve not to use that key. If you leave the option out, the tool fills in a default address for you. Naming an address you have checked keeps the choice in plain sight.
 - **`--stake-authority` and `--withdraw-authority`** say who may delegate the account, and who may take the Solana out on the date. This can be the address of the wallet app you use every day, a hardware wallet, or someone else's wallet if the lock is a gift. Check it three times. While the lockup is in force the withdraw authority cannot be changed without the custodian, so a wrong address here is final.

@@ -11,7 +11,7 @@ import {
   withdrawAllInstruction,
 } from '@sollock/core';
 import { unlockLabel } from './dates.ts';
-import { computeUnitLimit, FlowError, type PollOptions, sleep, TestRunError, testRun, waitForConfirmation } from './signing.ts';
+import { computeUnitLimit, customErrorCode, FlowError, type PollOptions, sleep, TestRunError, testRun, waitForConfirmation } from './signing.ts';
 import type { SiteRpc } from './siteRpc.ts';
 
 export interface PreparedUnlock {
@@ -61,10 +61,7 @@ async function simulateUnlock(rpc: SiteRpc, action: UnlockAction, message: Param
 /** The stake program's custom error 1, LockupInForce. */
 const LOCKUP_IN_FORCE = 1;
 
-function isLockupInForce(networkError: unknown): boolean {
-  const failure = (networkError as { InstructionError?: [unknown, { Custom?: number | bigint }] } | null)?.InstructionError?.[1];
-  return failure?.Custom !== undefined && Number(failure.Custom) === LOCKUP_IN_FORCE;
-}
+const isLockupInForce = (networkError: unknown) => customErrorCode(networkError) === LOCKUP_IN_FORCE;
 
 export interface UnlockResult {
   action: UnlockAction;

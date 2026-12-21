@@ -65,7 +65,24 @@ export async function testRun(rpc: SiteRpc, message: Parameters<typeof compileTr
   return { unitsConsumed: value.unitsConsumed ?? BigInt(MAX_LOCK_COMPUTE_UNITS) };
 }
 
+/** The number of a program's own error, from `{ InstructionError: [index, { Custom: number }] }`; null for any other error. */
+export function customErrorCode(networkError: unknown): number | null {
+  const failure = (networkError as { InstructionError?: [unknown, unknown] } | null)?.InstructionError?.[1];
+  const code = (failure as { Custom?: number | bigint } | null | undefined)?.Custom;
+  return code === undefined ? null : Number(code);
+}
+
+/**
+ * The stake program's custom error 16, EpochRewardsActive. While the network pays out an epoch's staking rewards, in
+ * the first blocks of every epoch, the stake program refuses every instruction, a plain lock's Initialize included.
+ * No other program in these transactions has an error 16.
+ */
+const EPOCH_REWARDS_ACTIVE = 16;
+
 function explainNetworkError(err: unknown): string {
+  if (customErrorCode(err) === EPOCH_REWARDS_ACTIVE) {
+    return 'The network is paying out staking rewards, as it does for a few minutes at the start of every epoch, and until it is done it refuses every change to a lock. Try again in a few minutes.';
+  }
   const text = JSON.stringify(err, (_, v) => (typeof v === 'bigint' ? v.toString() : v)) ?? String(err);
   if (/InsufficientFunds|insufficient (funds|lamports)/i.test(text)) return 'There is not enough Solana in the wallet.';
   if (/AccountAlreadyInUse|already in use/i.test(text)) return 'The lock address is already in use. Reload the page and try again.';

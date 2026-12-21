@@ -26,7 +26,7 @@ Until then the network refuses every withdrawal, whoever asks. [Can you unlock S
 
 Connect the wallet, and the page lists every lock that wallet can withdraw, read straight from the blockchain. Once the date has passed, each one shows a Withdraw button.
 
-Withdraw sends one transaction, which your wallet shows you before you approve it. It takes out the whole balance: the amount you locked plus the rent deposit, about 0.0017 SOL, which closes the account. The Solana lands in the same wallet, and the lock is gone from the list.
+Withdraw sends one transaction, which your wallet shows you before you approve it. It takes out the whole balance: the amount you locked plus the rent deposit, about 0.0008 SOL, which closes the account. The Solana lands in the same wallet, and the lock is gone from the list.
 
 ## Or lock it again
 

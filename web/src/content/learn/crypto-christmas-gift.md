@@ -3,7 +3,7 @@ title: "Solana for Christmas: a gift that opens on a date"
 searchTitle: "Crypto as a Christmas gift: Solana (SOL) that opens later"
 description: "How to give Solana for Christmas so that it opens on a date you choose: what to prepare, how long it takes, what to put under the tree, and what to know first."
 published: 2026-11-10
-updated: 2026-12-09
+updated: 2026-12-21
 order: 17
 section: gifts
 related: [give-solana-as-a-gift, solana-gift-for-your-child, crypto-time-capsule]
@@ -25,7 +25,7 @@ The lock itself takes a few minutes and needs no delivery, so Christmas Eve is e
 
 On [the lock page](/lock) you choose the amount and the date, say that it is a gift, and paste the recipient's address. The page checks the address, reads it back to you and shows what you are about to sign. You approve once in your wallet, and the gift exists.
 
-The cost is SolLock's fee of 0.25% of the amount, at least 0.01 SOL, plus a network fee of a fraction of a cent. About 0.0017 SOL stays in the lock as a deposit and goes to the recipient when they withdraw.
+The cost is SolLock's fee of 0.25% of the amount, at least 0.01 SOL, plus a network fee of a fraction of a cent. About 0.0008 SOL stays in the lock as a deposit and goes to the recipient when they withdraw.
 
 [How to give Solana as a gift that opens on a date](/learn/give-solana-as-a-gift) goes through the address checks one by one. Read it before a gift of any size.
 

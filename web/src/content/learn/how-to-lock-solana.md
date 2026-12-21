@@ -3,7 +3,7 @@ title: "How to lock Solana until a date you pick"
 searchTitle: "How to lock Solana (SOL) until a date you pick"
 description: "How to lock Solana until a future date with a lockup the network itself enforces, what to check before you sign, what it costs, and what happens on the day."
 published: 2026-11-03
-updated: 2026-11-10
+updated: 2026-12-21
 order: 7
 section: lock
 related: [can-you-unlock-solana-early, withdraw-solana-stake-account-after-lockup, solana-time-lock-risks]
@@ -32,7 +32,7 @@ Start with a [free test lock](/lock?test): 0.01 SOL for about a day. You go thro
 
 ## What locking SOL costs
 
-SolLock's fee is 0.25% of the amount, at least 0.01 SOL, VAT included, paid in the same transaction. On top come the network fee, a fraction of a cent, and [a rent deposit of about 0.0017 SOL](/learn/solana-rent-deposit), which stays in the lock and comes back when you withdraw. Test locks are free.
+SolLock's fee is 0.25% of the amount, at least 0.01 SOL, VAT included, paid in the same transaction. On top come the network fee, a fraction of a cent, and [a rent deposit of about 0.0008 SOL](/learn/solana-rent-deposit), which stays in the lock and comes back when you withdraw. Test locks are free.
 
 ## What happens on the unlock date
 
