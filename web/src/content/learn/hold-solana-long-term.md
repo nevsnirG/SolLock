@@ -27,7 +27,7 @@ Write down, in one paragraph, what would make you sell and what would not. A pri
 
 ## 4. Lock the part you have really decided on
 
-Rules help until the day they do not. For the share you are sure about, Solana offers something firmer: a native account with a built-in lockup, which the network refuses to open before a date. Lock that share until a date with a reason, five years, ten, a birthday, and keep the rest where you can reach it. Before the date nobody can move the locked part, including you, so lock only what you could do without in a bad year. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) walks through it, and a [free test lock](/lock?test) shows the whole thing with 0.01 SOL first.
+Rules help until the day they do not. For the share you are sure about, Solana offers something firmer: a native account with a built-in lockup, which the network refuses to open before a date. Lock that share until a date with a reason, five years, ten, a birthday, and keep the rest where you can reach it. Before the date nobody can move the locked part, including you, so lock only what you could do without in a bad year. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) walks through it, and a [free test lock](/lock?test) shows the whole thing with 0.01 SOL first. If you hold other coins too, [Time lock wallets: Bitcoin, Ethereum and Solana compared](/learn/time-lock-crypto-wallet) says which of them can be locked, and how.
 
 ## 5. Make the price harder to see
 

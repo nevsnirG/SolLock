@@ -28,7 +28,7 @@ Roughly from softest to firmest:
 - **Give the recovery phrase to someone you trust** with instructions to hand it back on a date. Firm, but now you depend on their nerve, their memory and their safe.
 - **Lock it on the network until a date.** Solana has a native account type with a built-in lockup. Before the date the network refuses every withdrawal, and when the lock's custodian is [an address nobody has a key for](/custodian), nobody can make an exception: not you, not a friend, not SolLock.
 
-Only the last one takes the decision out of human hands altogether. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) walks through it.
+Only the last one takes the decision out of human hands altogether. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) walks through it. Other coins have locks of their own, some firmer than others: [Time lock wallets: Bitcoin, Ethereum and Solana compared](/learn/time-lock-crypto-wallet).
 
 ## What a lock does not do
 

@@ -43,7 +43,7 @@ Now the Solana is yours, and so are the decisions. Three common paths:
 
 - **Hold it.** Most of the work is already done; [How to hold Solana for the long term](/learn/hold-solana-long-term) covers the rest of the setup.
 - **Stake it.** Staking earns rewards in Solana for helping secure the network, with its own conditions. Your wallet can do it; [Locking vs staking Solana](/learn/solana-locking-vs-staking) explains what it is.
-- **Lock part of it.** If you already know you want to hold for years and do not trust a future version of yourself in a crash, Solana can hold it for you until a date, enforced by the network. [Pick your date](/lock), or try a [free test lock](/lock?test) first with 0.01 SOL.
+- **Lock part of it.** If you already know you want to hold for years and do not trust a future version of yourself in a crash, Solana can hold it for you until a date, enforced by the network. [Pick your date](/lock), or try a [free test lock](/lock?test) first with 0.01 SOL. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) has the steps.
 
 ## Mistakes that cost people their first Solana
 

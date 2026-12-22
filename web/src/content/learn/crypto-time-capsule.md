@@ -14,7 +14,7 @@ On Solana you can seal Solana itself into an account that the network refuses to
 
 ## What a crypto time capsule is
 
-It is an amount of Solana in a native account with a built-in lockup. The lockup has a date, and until that date the network refuses every withdrawal. Nobody holds a spare key: when the lock's custodian is [an address nobody has a key for](/custodian), there is no person who could open it early, and no company whose closing would matter. On the date the account simply opens, and the owner withdraws with any Solana wallet.
+It is an amount of Solana in a native account with a built-in lockup. The lockup has a date, and until that date the network refuses every withdrawal. Nobody holds a spare key: when the lock's custodian is [an address nobody has a key for](/custodian), there is no person who could open it early, and no company whose closing would matter. On the date the account simply opens, and the owner withdraws with any Solana wallet. Other blockchains can hold a coin until a date too, each in its own way: [Time lock wallets: Bitcoin, Ethereum and Solana compared](/learn/time-lock-crypto-wallet).
 
 So it is a capsule for value, not for files. You cannot put a photo or a letter on the chain this way. You can put the letter next to it, in the same envelope as the recovery note, and the capsule makes sure the letter is read on a day with something to show for it.
 
@@ -23,7 +23,7 @@ So it is a capsule for value, not for files. You cannot put a photo or a letter 
 1. Decide **what goes in**: an amount of Solana you would not need back before the date, whatever its price does in between. The capsule holds Solana only, not tokens or NFTs.
 2. Decide **who opens it**: you, or someone else. The capsule pays out to one Solana address, so it can be your own wallet or a gift to another, including [a child's wallet that opens on a birthday](/learn/solana-gift-for-your-child).
 3. Decide **the date**: a round number of years, a birthday, an anniversary, a year with meaning. Any date up to the end of 2076. Past ten years, SolLock asks who will still have the recovery phrase then, because the recovery phrase of the receiving wallet is the real key to the capsule.
-4. On the [lock page](/lock), enter those three things, read the plain-words list of what the transaction does, and sign once in your wallet.
+4. On the [lock page](/lock), enter those three things, read the plain-words list of what the transaction does, and sign once in your wallet. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) goes through each choice.
 
 Afterwards SolLock shows a recovery note: the capsule's address, the date, the fee. Print it. With the recovery phrase of the receiving wallet, it is everything the opener needs, and it works without SolLock.
 

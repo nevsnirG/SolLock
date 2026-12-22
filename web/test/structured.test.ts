@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE_SECTIONS, bySection } from '../src/lib/guideSections.ts';
-import { article, breadcrumbs, faqPage, graph, ORGANIZATION, plainText, WEBSITE, webApplication } from '../src/lib/structured.ts';
+import { article, breadcrumbs, faqPage, graph, ORGANIZATION, plainText, videoObject, WEBSITE, webApplication } from '../src/lib/structured.ts';
 
 describe('the graph on every page', () => {
   it("starts with the organisation and the website, then adds the page's own nodes", () => {
@@ -15,7 +15,7 @@ describe('the graph on every page', () => {
       logo: { url: 'https://sollock.io/icon-192.png' },
       email: 'hello@sollock.io',
       address: { '@type': 'PostalAddress', addressLocality: 'Rotterdam', addressCountry: 'NL' },
-      sameAs: ['https://github.com/nevsnirG/SolLock'],
+      sameAs: ['https://github.com/nevsnirG/SolLock', 'https://x.com/sollock_io'],
     });
     expect(WEBSITE.publisher).toEqual({ '@id': ORGANIZATION['@id'] });
     expect(webApplication('x')).toMatchObject({ isPartOf: { '@id': 'https://sollock.io/#website' }, publisher: { '@id': ORGANIZATION['@id'] } });
@@ -37,6 +37,20 @@ describe('a guide as an article', () => {
       dateModified: '2026-11-10T00:00:00.000Z',
       author: { '@type': 'Organization', name: 'SolLock', url: 'https://sollock.io/about' },
       mainEntityOfPage: 'https://sollock.io/learn/a-guide',
+    });
+  });
+});
+
+describe('the trailer as a video', () => {
+  it('gives whole addresses for the picture and the film, the day it went up and its length', () => {
+    const node = videoObject({ path: '/', name: 'A film', description: 'About it.', poster: '/_astro/poster.abc.jpg', film: '/media/film.mp4', seconds: 43, uploaded: new Date('2026-12-16') });
+    expect(node).toMatchObject({
+      '@type': 'VideoObject',
+      '@id': 'https://sollock.io/#video',
+      thumbnailUrl: ['https://sollock.io/_astro/poster.abc.jpg'],
+      uploadDate: '2026-12-16T00:00:00.000Z',
+      duration: 'PT43S',
+      contentUrl: 'https://sollock.io/media/film.mp4',
     });
   });
 });

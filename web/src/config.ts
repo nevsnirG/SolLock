@@ -115,6 +115,9 @@ export const SITE_DESCRIPTION = 'Hold on to your Solana with a time lock the net
 /** The public repository. The site is source-available: anyone can read the code it runs. */
 export const REPOSITORY_URL = 'https://github.com/nevsnirG/SolLock';
 
+/** The site's own account on X. */
+export const X_URL = 'https://x.com/sollock_io';
+
 /** Read as text by the deploy check, which refuses a production deploy while it is true. */
 export const LEGAL_DRAFT = false;
 

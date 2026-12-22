@@ -33,7 +33,7 @@ A SolLock lock names a custodian that is [an address with no key](/custodian): n
 
 Then the lock does what you asked of it, at the worst possible moment. A market crash, a stolen phone, a lost job: none of them opens it. That is the whole point, and it is why the lock page makes you tick two boxes and type LOCK before your wallet opens.
 
-So lock only Solana you can leave alone until the date. Keep an accessible balance for daily life, and when in doubt, lock less or pick a nearer date. A [free test lock](/lock?test) of about a day lets you try the whole thing, including the withdrawal, before you commit anything that matters.
+So lock only Solana you can leave alone until the date. Keep an accessible balance for daily life, and when in doubt, lock less or pick a nearer date. A [free test lock](/lock?test) of about a day lets you try the whole thing, including the withdrawal, before you commit anything that matters. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) goes through the amount and the date.
 
 ## Checking a lock made elsewhere
 

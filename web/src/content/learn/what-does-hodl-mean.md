@@ -48,7 +48,7 @@ The sell button is one tap away, at every hour of every day. Prices fall fastest
 - **Decide the rules first.** What would make you sell, and what would not, written down while the market is quiet.
 - **Hold it yourself.** In a wallet whose recovery phrase only you have, backed up on paper. [How to hold Solana for the long term](/learn/hold-solana-long-term) has the whole setup.
 - **Look less.** A review date twice a year beats a price widget.
-- **Take the sell button away.** For the part you are sure about, a time lock does what diamond hands only claim to do: before the date nobody can move the locked Solana, you included. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) explains how, and a [free test lock](/lock?test) shows it with 0.01 SOL for about a day.
+- **Take the sell button away.** For the part you are sure about, a time lock does what diamond hands only claim to do: before the date nobody can move the locked Solana, you included. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) explains how, and a [free test lock](/lock?test) shows it with 0.01 SOL for about a day. What a time lock looks like for Bitcoin and other coins is in [Time lock wallets: Bitcoin, Ethereum and Solana compared](/learn/time-lock-crypto-wallet).
 
 A lock is final until its date, in an emergency too, and it does nothing about the price. Lock only what you could do without for the whole time.
 

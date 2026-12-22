@@ -1,5 +1,5 @@
 ---
-import { BUSINESS, REPOSITORY_URL } from '../config.ts';
+import { BUSINESS, REPOSITORY_URL, X_URL } from '../config.ts';
 import Logo from './Logo.astro';
 
 const year = new Date().getUTCFullYear();
@@ -44,6 +44,7 @@ const year = new Date().getUTCFullYear();
       <nav aria-label="Contact and legal">
         <a href="/about">About SolLock</a>
         <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>
+        <a href={X_URL}>SolLock on X</a>
         <a href="/terms">Terms</a>
         <a href="/privacy">Privacy</a>
       </nav>

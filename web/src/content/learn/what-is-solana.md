@@ -33,7 +33,7 @@ An address is the public side of the key: a string of about forty-four letters a
 
 A transaction is a signed instruction: send this much to that address, or stake this, or lock that until a date. Your wallet shows what it does, you approve it, and the network either records it in full or rejects it. Once recorded it is permanent and public. "On chain" means exactly that: written into the ledger that every validator holds, where anyone can look it up on an explorer and nobody can quietly edit it.
 
-That permanence is the point of a Solana time lock. The lock is a rule written into an account on the ledger, so the network itself enforces the date rather than a company promising to. [How a Solana stake account lockup works](/learn/solana-stake-account-lockup) explains the mechanism; [the lock page](/lock) is where you would make one.
+That permanence is the point of a Solana time lock. The lock is a rule written into an account on the ledger, so the network itself enforces the date rather than a company promising to. [How a Solana stake account lockup works](/learn/solana-stake-account-lockup) explains the mechanism; [the lock page](/lock) is where you would make one, and [How to lock Solana until a date you pick](/learn/how-to-lock-solana) walks through it.
 
 ## Staking
 

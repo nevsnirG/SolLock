@@ -1,4 +1,4 @@
-import { BUSINESS, REPOSITORY_URL, SITE_URL } from '../config.ts';
+import { BUSINESS, REPOSITORY_URL, SITE_URL, X_URL } from '../config.ts';
 
 /**
  * Builders for the schema.org JSON-LD that tells search engines who runs the site, what each page is, and where it sits.
@@ -21,7 +21,7 @@ export const ORGANIZATION = {
   logo: { '@type': 'ImageObject', url: absolute('/icon-192.png') },
   email: BUSINESS.email,
   address: { '@type': 'PostalAddress', addressLocality: BUSINESS.locality, addressCountry: BUSINESS.countryCode },
-  sameAs: [REPOSITORY_URL],
+  sameAs: [REPOSITORY_URL, X_URL],
 } as const satisfies Node;
 
 export const WEBSITE = {
@@ -50,6 +50,32 @@ export const webApplication = (description: string): Node => ({
   datePublished: '2026-11-02',
   inLanguage: 'en',
   isPartOf: { '@id': WEBSITE['@id'] },
+  publisher: { '@id': ORGANIZATION['@id'] },
+});
+
+export interface VideoFields {
+  /** The page the video is on. */
+  path: string;
+  name: string;
+  description: string;
+  /** Paths of the first picture and of the film itself. */
+  poster: string;
+  film: string;
+  seconds: number;
+  uploaded: Date;
+}
+
+/** A film on one of the pages. */
+export const videoObject = ({ path, name, description, poster, film, seconds, uploaded }: VideoFields): Node => ({
+  '@type': 'VideoObject',
+  '@id': `${absolute(path)}#video`,
+  name,
+  description,
+  thumbnailUrl: [absolute(poster)],
+  uploadDate: uploaded.toISOString(),
+  duration: `PT${seconds}S`,
+  contentUrl: absolute(film),
+  inLanguage: 'en',
   publisher: { '@id': ORGANIZATION['@id'] },
 });
 

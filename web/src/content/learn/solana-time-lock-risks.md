@@ -15,7 +15,7 @@ A time lock is a simple thing: Solana in an account that the network keeps shut 
 
 This is the big one. A lock opens only for the wallet named in it. If that wallet's recovery phrase is lost, the Solana is gone on the date, for everyone, and no one can help: not SolLock, not the wallet maker, not the network. Back up the phrase offline before you lock anything, in a place that will still exist on the date, and never type it into any website, this one included. SolLock only ever asks your wallet for a signature.
 
-The longer the lock, the more this matters. Phones get replaced, apps get discontinued, and the person who knows where the paper is may not be around. Past ten years the lock page asks who will still have the phrase in that year. Answer it before you lock.
+The longer the lock, the more this matters. Phones get replaced, apps get discontinued, and the person who knows where the paper is may not be around. Past ten years the lock page asks who will still have the phrase in that year. Answer it before you lock. [How to lock Solana until a date you pick](/learn/how-to-lock-solana) has the other decisions to make first.
 
 ## Needing the money before the date
 

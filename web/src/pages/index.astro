@@ -17,8 +17,10 @@ import Scene from '../components/Scene.astro';
 import SeasonalPromo from '../components/SeasonalPromo.astro';
 import Trailer from '../components/Trailer.astro';
 import Base from '../layouts/Base.astro';
+import trailerPoster from '../assets/trailer/poster.jpg?url&no-inline';
 import { bySection, sceneFor } from '../lib/guideSections.ts';
-import { webApplication } from '../lib/structured.ts';
+import { videoObject, webApplication } from '../lib/structured.ts';
+import { TRAILER } from '../lib/trailer.ts';
 import { YEAR_PRESETS } from '../lib/unlockDate.ts';
 
 const EXAMPLE_SPEND = 1000;
@@ -45,7 +47,7 @@ const custodian = `${CUSTODIAN_ADDRESS.slice(0, 6)}…${CUSTODIAN_ADDRESS.slice(
 const years = (count: number) => (count === 1 ? '1 year' : `${count} years`);
 ---
 
-<Base structured={[webApplication(SITE_DESCRIPTION)]} bleed>
+<Base structured={[webApplication(SITE_DESCRIPTION), videoObject({ path: '/', poster: trailerPoster, ...TRAILER })]} bleed>
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero-art" aria-hidden="true">
       <svg viewBox="0 0 1000 1000" fill="none">
